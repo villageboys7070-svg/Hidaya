@@ -1,0 +1,2104 @@
+<!DOCTYPE html>
+<html lang="bn" id="HR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>হেদায়া — Hidaya | هِدَايَة</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Serif+Bengali:wght@400;600;700&family=Inter:wght@400;500;600;700&family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<style>
+/* ══════════ DESIGN TOKENS ══════════ */
+:root{
+  --emerald:  #0a3d26;
+  --emerald2: #0d4a2e;
+  --emerald3: #155e38;
+  --emerald4: #1e7a47;
+  --gold:     #c9a84c;
+  --gold2:    #dfc06a;
+  --gold3:    #f0d98a;
+  --cream:    #fdf6e3;
+  --cream2:   #f5eacc;
+  --dark:     #071a10;
+  --dark2:    #0a2318;
+  --text:     #1a0f00;
+  --textm:    #3a2800;
+  --glass:    rgba(255,255,255,.06);
+  --glass2:   rgba(255,255,255,.10);
+  --border:   rgba(201,168,76,.20);
+  --border2:  rgba(201,168,76,.35);
+  --r:        14px;
+  --r2:       20px;
+  --shadow:   0 8px 32px rgba(0,0,0,.35);
+  --shadow2:  0 4px 16px rgba(0,0,0,.25);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:'Noto Serif Bengali',serif;
+  background:var(--dark);
+  min-height:100vh;
+  color:var(--cream);
+  overflow-x:hidden;
+}
+body.en{font-family:'Inter',sans-serif;}
+
+/* ── Islamic Background Pattern ── */
+body::before{
+  content:'';
+  position:fixed;inset:0;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(13,74,46,.8), transparent),
+    radial-gradient(ellipse 60% 40% at 100% 100%, rgba(10,61,38,.6), transparent),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cpath d='M40 0 L80 40 L40 80 L0 40Z' fill='none' stroke='%23c9a84c' stroke-width='.3' stroke-opacity='.07'/%3E%3Ccircle cx='40' cy='40' r='15' fill='none' stroke='%23c9a84c' stroke-width='.3' stroke-opacity='.07'/%3E%3Cpath d='M40 10 L50 25 L65 25 L55 35 L60 50 L40 40 L20 50 L25 35 L15 25 L30 25Z' fill='none' stroke='%23c9a84c' stroke-width='.3' stroke-opacity='.05'/%3E%3C/svg%3E"),
+    linear-gradient(160deg, #071a10 0%, #0a2318 50%, #071a10 100%);
+  pointer-events:none;
+  z-index:0;
+}
+
+/* ══════════ AUTH SCREEN ══════════ */
+.auth-screen{
+  position:fixed;inset:0;z-index:999;
+  background:linear-gradient(160deg,#040f08 0%,#071a10 40%,#0a2318 100%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:24px;overflow-y:auto;
+}
+.auth-screen.gone{display:none;}
+.auth-ornament{
+  text-align:center;margin-bottom:6px;
+  font-size:13px;letter-spacing:4px;color:var(--gold);opacity:.6;
+}
+.auth-logo{
+  width:80px;height:80px;
+  background:linear-gradient(135deg,var(--emerald3),var(--emerald4));
+  border:2px solid var(--border2);
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:38px;margin:0 auto 14px;
+  box-shadow:0 0 0 8px rgba(201,168,76,.06), 0 8px 32px rgba(0,0,0,.5);
+}
+.auth-appname{
+  font-family:'Cinzel',serif;font-size:32px;font-weight:700;
+  color:var(--cream);text-align:center;letter-spacing:2px;
+  margin-bottom:3px;
+}
+.auth-arabic{
+  font-family:'Amiri',serif;font-size:15px;
+  color:var(--gold);text-align:center;margin-bottom:4px;opacity:.8;
+}
+.auth-tagline{font-size:12px;color:rgba(253,246,227,.4);text-align:center;margin-bottom:28px;}
+.auth-card{
+  background:rgba(255,255,255,.04);
+  border:1px solid var(--border);
+  border-radius:var(--r2);
+  padding:28px 24px;width:100%;max-width:390px;
+  backdrop-filter:blur(20px);
+  box-shadow:var(--shadow);
+}
+.auth-tabs{
+  display:flex;background:rgba(0,0,0,.3);
+  border-radius:12px;padding:4px;margin-bottom:22px;
+}
+.atab{
+  flex:1;padding:9px;border-radius:9px;border:none;background:none;
+  color:rgba(253,246,227,.4);font-size:13px;font-weight:600;cursor:pointer;
+  transition:all .25s;font-family:'Noto Serif Bengali',serif;
+}
+.atab.on{background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--text);}
+.afield{margin-bottom:16px;}
+.afield label{
+  display:block;font-size:11px;color:var(--gold2);
+  margin-bottom:7px;letter-spacing:.6px;text-transform:uppercase;
+}
+.afield input{
+  width:100%;background:rgba(0,0,0,.35);
+  border:1px solid var(--border);border-radius:12px;
+  color:var(--cream);font-family:'Noto Serif Bengali',serif;
+  font-size:14px;padding:12px 16px;outline:none;transition:all .2s;
+}
+.afield input:focus{border-color:var(--gold);background:rgba(0,0,0,.5);}
+.afield input::placeholder{color:rgba(253,246,227,.25);}
+.auth-submit{
+  width:100%;padding:13px;
+  background:linear-gradient(135deg,var(--gold) 0%,var(--gold2) 50%,var(--gold3) 100%);
+  border:none;color:var(--text);font-family:'Noto Serif Bengali',serif;
+  font-size:15px;font-weight:700;border-radius:12px;cursor:pointer;
+  margin-bottom:12px;transition:all .25s;letter-spacing:.3px;
+  box-shadow:0 4px 16px rgba(201,168,76,.35);
+}
+.auth-submit:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 20px rgba(201,168,76,.5);}
+.auth-submit:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+.auth-divider{
+  display:flex;align-items:center;gap:12px;margin:14px 0;
+}
+.auth-divider::before,.auth-divider::after{
+  content:'';flex:1;height:1px;
+  background:linear-gradient(90deg,transparent,var(--border),transparent);
+}
+.auth-divider span{font-size:11px;color:rgba(253,246,227,.3);}
+.google-btn{
+  width:100%;padding:12px;background:rgba(255,255,255,.95);border:none;
+  color:#333;font-family:'Inter',sans-serif;font-size:14px;font-weight:600;
+  border-radius:12px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  transition:all .2s;box-shadow:var(--shadow2);
+}
+.google-btn:hover:not(:disabled){background:white;transform:translateY(-1px);}
+.google-btn:disabled{opacity:.5;cursor:not-allowed;}
+.auth-msg{text-align:center;font-size:13px;margin-top:12px;min-height:18px;line-height:1.5;padding:0 4px;}
+.auth-msg.ok{color:#5ddb8a;}.auth-msg.er{color:#ff7a7a;}
+.reset-link{text-align:center;font-size:12px;color:var(--gold2);margin-top:12px;cursor:pointer;opacity:.65;}
+.reset-link:hover{opacity:1;}
+
+/* ══════════ TOPBAR ══════════ */
+.topbar{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  background:rgba(7,26,16,.92);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  padding:8px 16px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.tl{display:flex;align-items:center;gap:10px;}
+.t-logo{
+  width:36px;height:36px;
+  background:linear-gradient(135deg,var(--emerald3),var(--emerald4));
+  border:1px solid var(--border2);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:17px;cursor:pointer;user-select:none;flex-shrink:0;
+  transition:transform .15s;
+}
+.t-logo:active{transform:scale(.88);}
+.t-brand{line-height:1.2;}
+.t-name{
+  font-family:'Cinzel',serif;font-size:18px;font-weight:700;
+  color:var(--cream);letter-spacing:1px;
+}
+.t-sub{font-size:10px;color:var(--gold2);opacity:.7;letter-spacing:.5px;}
+.tr{display:flex;align-items:center;gap:8px;}
+.lang-pill{
+  background:rgba(201,168,76,.12);
+  border:1px solid var(--border);color:var(--gold2);
+  font-size:11px;font-weight:700;padding:5px 12px;
+  border-radius:20px;cursor:pointer;font-family:'Inter',sans-serif;
+  transition:all .2s;letter-spacing:.5px;
+}
+.lang-pill:hover{background:rgba(201,168,76,.22);border-color:var(--gold);}
+.api-indicator{
+  width:8px;height:8px;border-radius:50%;
+  background:#ff5555;transition:background .4s;
+  box-shadow:0 0 0 2px rgba(255,85,85,.2);
+}
+.api-indicator.on{background:#4ddb6e;box-shadow:0 0 0 2px rgba(77,219,110,.2);}
+.u-avatar-btn{
+  width:34px;height:34px;
+  background:linear-gradient(135deg,var(--emerald3),var(--emerald4));
+  border:1px solid var(--border2);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size:13px;font-weight:700;
+  color:var(--gold2);overflow:hidden;flex-shrink:0;
+  transition:border-color .2s;
+}
+.u-avatar-btn:hover{border-color:var(--gold);}
+.u-avatar-btn img{width:100%;height:100%;object-fit:cover;border-radius:50%;}
+
+/* ══════════ USER MENU ══════════ */
+.umenu{
+  position:fixed;top:58px;right:12px;z-index:200;
+  background:rgba(7,26,16,.97);
+  border:1px solid var(--border2);border-radius:16px;
+  padding:16px;width:230px;display:none;
+  box-shadow:0 12px 40px rgba(0,0,0,.6);
+  backdrop-filter:blur(20px);animation:slideDown .2s ease;
+}
+.umenu.on{display:block;}
+.u-info{display:flex;align-items:center;gap:11px;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--border);}
+.u-av-big{
+  width:42px;height:42px;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:18px;font-weight:700;color:var(--text);flex-shrink:0;overflow:hidden;
+}
+.u-av-big img{width:100%;height:100%;object-fit:cover;}
+.u-nm{font-size:14px;font-weight:700;color:var(--cream);}
+.u-em{font-size:10px;color:rgba(253,246,227,.4);word-break:break-all;margin-top:2px;}
+.umenu-btn{
+  width:100%;padding:10px 14px;border-radius:10px;
+  font-family:'Noto Serif Bengali',serif;font-size:13px;
+  cursor:pointer;border:1px solid transparent;
+  text-align:left;margin-bottom:7px;transition:all .2s;
+  display:flex;align-items:center;gap:8px;
+}
+.umenu-btn.photo{background:rgba(201,168,76,.1);color:var(--gold2);border-color:var(--border);}
+.umenu-btn.photo:hover{background:rgba(201,168,76,.2);}
+.umenu-btn.out{background:rgba(255,80,80,.08);color:#ff8a8a;border-color:rgba(255,80,80,.2);}
+.umenu-btn.out:hover{background:rgba(255,80,80,.18);}
+
+/* ══════════ PAGES ══════════ */
+.pg{
+  display:none;position:fixed;
+  inset:0;top:57px;bottom:60px;
+  overflow-y:auto;padding:14px 14px 20px;z-index:1;
+}
+.pg.on{display:block;}
+
+/* ══════════ SETUP BANNER ══════════ */
+.setup-banner{
+  background:linear-gradient(135deg,rgba(201,168,76,.08),rgba(201,168,76,.04));
+  border:1px dashed var(--border2);border-radius:var(--r);
+  padding:20px;text-align:center;margin-bottom:16px;
+}
+.setup-banner h3{color:var(--gold2);font-size:15px;margin-bottom:6px;}
+.setup-banner p{color:rgba(253,246,227,.55);font-size:13px;line-height:1.7;}
+
+/* ══════════ HOME FEED ══════════ */
+.feed-hero{
+  text-align:center;padding:10px 0 18px;
+}
+.bismillah-big{
+  font-family:'Amiri',serif;font-size:clamp(20px,5vw,28px);
+  color:var(--gold2);margin-bottom:8px;
+  text-shadow:0 2px 10px rgba(201,168,76,.3);
+}
+.feed-greeting{font-size:17px;font-weight:700;color:var(--cream);}
+.feed-tagline{font-size:12px;color:rgba(253,246,227,.45);margin-top:3px;}
+
+.ftabs{
+  display:flex;gap:8px;overflow-x:auto;
+  padding-bottom:4px;margin-bottom:16px;scrollbar-width:none;
+}
+.ftabs::-webkit-scrollbar{display:none;}
+.ftab{
+  flex-shrink:0;
+  background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.07);
+  color:rgba(253,246,227,.6);
+  padding:7px 15px;border-radius:20px;
+  font-family:'Noto Serif Bengali',serif;
+  font-size:12px;cursor:pointer;white-space:nowrap;
+  transition:all .2s;
+}
+.ftab.on{
+  background:linear-gradient(135deg,rgba(201,168,76,.25),rgba(201,168,76,.15));
+  border-color:var(--gold);color:var(--gold2);
+}
+
+.pcard{
+  background:var(--glass);
+  border:1px solid var(--border);
+  border-radius:var(--r);
+  padding:16px;margin-bottom:12px;
+  position:relative;overflow:hidden;
+  animation:fadeUp .4s ease both;
+}
+.pcard::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--gold),var(--gold2),transparent);
+}
+.p-badge{
+  display:inline-flex;align-items:center;
+  background:rgba(201,168,76,.12);
+  border:1px solid rgba(201,168,76,.25);
+  color:var(--gold2);font-size:11px;
+  padding:3px 10px;border-radius:20px;margin-bottom:8px;
+}
+.p-title{font-size:15px;font-weight:700;color:var(--cream);margin-bottom:7px;line-height:1.5;}
+.p-body{font-size:13px;color:rgba(253,246,227,.72);line-height:1.95;}
+.p-arabic{
+  font-family:'Amiri',serif;font-size:19px;color:var(--gold2);
+  direction:rtl;text-align:right;line-height:2.1;
+  margin:10px 0;padding:10px 14px;
+  background:rgba(0,0,0,.25);border-radius:10px;
+  border-right:3px solid var(--gold);
+}
+.p-footer{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-top:10px;padding-top:9px;
+  border-top:1px solid rgba(255,255,255,.06);
+}
+.p-src{font-size:11px;color:var(--gold);opacity:.6;}
+.p-share-btn{
+  background:none;border:1px solid var(--border);
+  color:var(--gold2);font-size:11px;padding:4px 12px;
+  border-radius:20px;cursor:pointer;
+  font-family:'Noto Serif Bengali',serif;
+  transition:all .2s;
+}
+.p-share-btn:hover{background:var(--border);color:var(--cream);}
+
+/* ══════════ SECTION HEADER ══════════ */
+.sec-head{text-align:center;padding:8px 0 16px;}
+.sec-title{font-size:19px;font-weight:700;color:var(--cream);margin-bottom:4px;}
+.sec-sub{font-size:12px;color:rgba(253,246,227,.4);}
+
+/* ══════════ DUA ══════════ */
+.cat-pills{
+  display:flex;flex-wrap:wrap;gap:8px;
+  justify-content:center;margin-bottom:16px;
+}
+.cpill{
+  background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.08);
+  color:rgba(253,246,227,.7);
+  padding:7px 14px;border-radius:20px;
+  font-family:'Noto Serif Bengali',serif;
+  font-size:12px;cursor:pointer;transition:all .2s;
+}
+.cpill.on,.cpill:hover{
+  background:rgba(201,168,76,.18);
+  border-color:var(--gold);color:var(--gold2);
+}
+.input-card{
+  background:var(--glass);border:1px solid var(--border);
+  border-radius:var(--r);padding:18px;margin-bottom:14px;
+  backdrop-filter:blur(10px);
+}
+.input-label{font-size:13px;color:var(--gold2);margin-bottom:10px;display:block;}
+.input-row{display:flex;gap:10px;}
+textarea{
+  flex:1;background:rgba(0,0,0,.35);
+  border:1px solid var(--border);border-radius:10px;
+  color:var(--cream);font-family:'Noto Serif Bengali',serif;
+  font-size:14px;padding:12px 14px;resize:none;outline:none;
+  min-height:72px;transition:border-color .2s;
+}
+textarea:focus{border-color:var(--gold);}
+textarea::placeholder{color:rgba(253,246,227,.25);}
+.search-btn{
+  background:linear-gradient(135deg,var(--gold),var(--gold2));
+  border:none;color:var(--text);
+  font-family:'Noto Serif Bengali',serif;
+  font-weight:700;font-size:13px;
+  padding:0 18px;border-radius:10px;cursor:pointer;
+  min-width:72px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:3px;
+  box-shadow:0 4px 14px rgba(201,168,76,.3);
+  transition:all .2s;
+}
+.search-btn:hover:not(:disabled){box-shadow:0 6px 20px rgba(201,168,76,.5);}
+.search-btn:disabled{opacity:.55;cursor:not-allowed;}
+
+/* Result card */
+.result-card{
+  display:none;background:var(--cream);color:var(--text);
+  border-radius:var(--r);overflow:hidden;
+  box-shadow:0 12px 40px rgba(0,0,0,.4);margin-top:4px;
+}
+.result-card.on{display:block;animation:fadeUp .4s ease both;}
+.result-head{
+  background:linear-gradient(135deg,var(--emerald2),var(--emerald3));
+  padding:14px 18px;display:flex;align-items:center;gap:10px;
+  border-bottom:2px solid var(--gold);
+}
+.result-head-ico{
+  width:34px;height:34px;background:rgba(201,168,76,.18);
+  border:1px solid var(--gold);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:15px;flex-shrink:0;
+}
+.result-head-text h3{color:var(--cream);font-size:14px;font-weight:600;}
+.result-head-text p{color:var(--gold2);font-size:11px;opacity:.8;}
+.result-body{padding:18px;}
+.arabic-card{
+  background:linear-gradient(135deg,#ede5cc,#e0d4b0);
+  border:1px solid rgba(201,168,76,.4);border-radius:12px;
+  padding:16px 20px;text-align:center;margin-bottom:14px;
+}
+.arabic-big{
+  font-family:'Amiri',serif;
+  font-size:clamp(16px,4.5vw,26px);
+  color:var(--emerald2);line-height:2.1;
+  direction:rtl;font-weight:700;
+}
+.info-row{margin-bottom:12px;border-left:3px solid var(--gold);padding-left:12px;}
+.info-row h4{font-size:11px;font-weight:700;color:var(--emerald2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;}
+.info-row p{font-size:13px;color:var(--textm);line-height:1.8;}
+.tips-box{background:rgba(10,61,38,.08);border-radius:10px;padding:12px;margin-top:10px;}
+.tips-box h4{font-size:11px;font-weight:700;color:var(--emerald2);margin-bottom:7px;}
+.tips-box li{font-size:12px;color:var(--textm);line-height:1.7;margin-left:15px;margin-bottom:2px;}
+.result-actions{
+  display:flex;gap:8px;padding:12px 18px;
+  background:rgba(10,61,38,.06);
+  border-top:1px solid rgba(201,168,76,.15);
+}
+.act-btn{
+  flex:1;padding:9px 5px;border-radius:8px;
+  border:1px solid rgba(10,61,38,.2);
+  background:white;color:var(--emerald2);
+  font-family:'Noto Serif Bengali',serif;
+  font-size:12px;cursor:pointer;text-align:center;
+  transition:all .2s;
+}
+.act-btn:hover{background:var(--emerald2);color:white;}
+.act-btn.copied{background:var(--emerald3);color:white;}
+
+/* ══════════ BOOKS ══════════ */
+.books-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.book-card{
+  background:var(--glass);border:1px solid var(--border);
+  border-radius:var(--r);padding:15px;cursor:pointer;
+  position:relative;overflow:hidden;transition:all .2s;
+}
+.book-card:hover{border-color:var(--gold);transform:translateY(-2px);}
+.book-card::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--gold),transparent);
+}
+.book-emoji{font-size:34px;margin-bottom:9px;display:block;}
+.book-title{font-size:12px;font-weight:700;color:var(--cream);line-height:1.4;margin-bottom:4px;}
+.book-author{font-size:11px;color:var(--gold2);opacity:.7;}
+.book-badge{
+  display:inline-block;font-size:10px;
+  background:rgba(201,168,76,.12);color:var(--gold2);
+  padding:2px 8px;border-radius:8px;margin-top:5px;
+}
+.book-new-tag{
+  position:absolute;top:8px;right:8px;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));
+  color:var(--text);font-size:9px;font-weight:700;
+  padding:2px 7px;border-radius:8px;
+}
+.book-progress-bar{
+  position:absolute;bottom:0;left:0;height:2px;
+  background:linear-gradient(90deg,var(--gold),var(--gold2));
+  transition:width .3s;
+}
+
+/* ══════════ EBOOK READER ══════════ */
+.ebook-screen{
+  position:fixed;inset:0;z-index:400;
+  background:var(--dark2);
+  display:none;flex-direction:column;
+}
+.ebook-screen.on{display:flex;}
+.eb-topbar{
+  background:rgba(4,15,8,.95);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  padding:10px 16px;
+  display:flex;align-items:center;gap:12px;flex-shrink:0;
+}
+.eb-back{
+  width:38px;height:38px;
+  background:rgba(201,168,76,.12);
+  border:1px solid var(--border);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size:17px;color:var(--gold2);flex-shrink:0;
+  transition:all .2s;
+}
+.eb-back:hover{background:rgba(201,168,76,.25);}
+.eb-info{flex:1;min-width:0;}
+.eb-title-top{font-size:14px;font-weight:700;color:var(--cream);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.eb-author-top{font-size:11px;color:var(--gold2);opacity:.65;}
+.eb-controls{display:flex;gap:6px;}
+.eb-ctrl{
+  background:rgba(255,255,255,.07);border:1px solid var(--border);
+  color:var(--gold2);font-size:12px;padding:6px 11px;
+  border-radius:8px;cursor:pointer;transition:all .2s;
+}
+.eb-ctrl:hover{background:rgba(201,168,76,.2);}
+.eb-body{flex:1;overflow-y:auto;}
+
+/* eBook home */
+.eb-cover-section{
+  background:linear-gradient(160deg,var(--emerald2),var(--emerald3));
+  padding:48px 28px 36px;text-align:center;
+  border-bottom:1px solid var(--border);
+}
+.eb-cover-emoji{font-size:80px;margin-bottom:18px;display:block;}
+.eb-book-title{
+  font-family:'Amiri',serif;
+  font-size:clamp(20px,5vw,30px);
+  color:var(--gold2);margin-bottom:8px;line-height:1.4;
+}
+.eb-book-author{font-size:14px;color:rgba(253,246,227,.6);margin-bottom:14px;}
+.eb-book-desc{font-size:13px;color:rgba(253,246,227,.5);line-height:1.8;max-width:480px;margin:0 auto;}
+
+.eb-toc-section{padding:22px 18px;}
+.eb-toc-title{font-size:15px;font-weight:700;color:var(--gold2);margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.toc-item{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 14px;
+  background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.05);
+  border-radius:10px;margin-bottom:8px;cursor:pointer;
+  transition:all .2s;
+}
+.toc-item:hover,.toc-item.reading{background:rgba(201,168,76,.1);border-color:var(--border);}
+.toc-item.reading{border-color:var(--gold);}
+.toc-num{
+  width:30px;height:30px;
+  background:rgba(201,168,76,.15);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;color:var(--gold2);font-weight:700;flex-shrink:0;
+}
+.toc-lbl{font-size:13px;color:var(--cream);flex:1;}
+.toc-progress{font-size:10px;color:var(--gold);opacity:.7;}
+
+/* Chapter view */
+.chapter-view{padding:26px 20px 50px;}
+.chapter-num{font-size:11px;color:var(--gold);opacity:.65;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px;}
+.chapter-title-big{font-size:clamp(19px,4.5vw,26px);font-weight:700;color:var(--cream);line-height:1.4;margin-bottom:22px;padding-bottom:18px;border-bottom:1px solid var(--border);}
+.chapter-body{font-size:15px;color:rgba(253,246,227,.82);line-height:2.15;word-spacing:1px;}
+.chapter-body p{margin-bottom:20px;}
+.chapter-arabic-quote{
+  font-family:'Amiri',serif;font-size:24px;
+  color:var(--gold2);direction:rtl;text-align:center;
+  padding:18px 20px;margin:20px 0;line-height:2.3;
+  background:rgba(201,168,76,.07);
+  border-radius:12px;
+  border:1px solid rgba(201,168,76,.18);
+}
+.chapter-transliteration{
+  text-align:center;font-style:italic;
+  font-size:13px;color:rgba(253,246,227,.5);
+  margin:-12px 0 14px;
+}
+.chapter-meaning{
+  text-align:center;font-size:13px;
+  color:rgba(253,246,227,.65);
+  background:rgba(201,168,76,.07);
+  padding:9px 16px;border-radius:10px;
+  margin-bottom:16px;
+}
+.chapter-hadith{
+  background:rgba(255,255,255,.04);
+  border-left:3px solid var(--gold);
+  padding:14px 18px;border-radius:0 10px 10px 0;
+  margin:18px 0;font-style:italic;
+  color:rgba(253,246,227,.8);font-size:14px;
+}
+.chapter-nav{
+  display:flex;gap:10px;margin-top:32px;
+  padding-top:22px;border-top:1px solid var(--border);
+}
+.ch-nav-btn{
+  flex:1;padding:13px;border-radius:12px;
+  border:1px solid var(--border);
+  background:rgba(255,255,255,.05);
+  color:var(--gold2);font-family:'Noto Serif Bengali',serif;
+  font-size:13px;cursor:pointer;transition:all .2s;text-align:center;
+}
+.ch-nav-btn:hover{background:rgba(201,168,76,.15);border-color:var(--gold);}
+.ch-nav-btn.primary{background:rgba(201,168,76,.2);border-color:var(--gold);}
+.ch-loading{text-align:center;padding:60px 20px;color:var(--gold2);font-size:13px;opacity:.7;}
+
+/* font size variants */
+.eb-font-sm .chapter-body{font-size:13px;line-height:1.9;}
+.eb-font-lg .chapter-body{font-size:17px;line-height:2.3;}
+.eb-sepia{background:#2a1c08 !important;}
+.eb-sepia .chapter-body{color:rgba(240,218,170,.85) !important;}
+.eb-night .eb-body{background:#0a0a0a !important;}
+.eb-night .chapter-body{color:rgba(220,220,220,.85) !important;}
+
+/* ══════════ HADITH ══════════ */
+.hadith-card{
+  background:var(--glass);border:1px solid var(--border);
+  border-radius:var(--r);padding:18px;margin-bottom:12px;
+}
+.hadith-arabic{
+  font-family:'Amiri',serif;font-size:20px;
+  color:var(--gold2);direction:rtl;text-align:right;
+  line-height:2.2;padding:13px 15px;
+  background:rgba(0,0,0,.25);border-radius:10px;
+  margin-bottom:13px;border-right:3px solid var(--gold);
+}
+.hadith-text{font-size:14px;color:var(--cream);line-height:1.95;margin-bottom:9px;}
+.hadith-source{
+  font-size:12px;color:var(--gold2);opacity:.75;
+  border-left:2px solid var(--gold);padding-left:10px;
+}
+.hadith-lesson{
+  background:rgba(201,168,76,.08);
+  border-radius:10px;padding:11px 13px;
+  margin-top:10px;font-size:13px;color:var(--cream);line-height:1.8;
+}
+.hadith-lesson strong{color:var(--gold2);}
+.gen-btn{
+  width:100%;padding:14px;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));
+  border:none;color:var(--text);
+  font-family:'Noto Serif Bengali',serif;
+  font-size:14px;font-weight:700;
+  border-radius:var(--r);cursor:pointer;
+  margin-bottom:14px;
+  box-shadow:0 4px 14px rgba(201,168,76,.3);
+  transition:all .2s;
+}
+.gen-btn:hover:not(:disabled){box-shadow:0 6px 20px rgba(201,168,76,.5);}
+.gen-btn:disabled{opacity:.55;cursor:not-allowed;}
+
+/* ══════════ NAMAZ ══════════ */
+.namaz-hero{
+  background:linear-gradient(135deg,var(--emerald2),var(--emerald3));
+  border:1px solid var(--border);border-radius:var(--r);
+  padding:20px;text-align:center;margin-bottom:16px;
+  position:relative;overflow:hidden;
+}
+.namaz-hero::before{
+  content:'🕌';
+  position:absolute;right:-10px;bottom:-10px;
+  font-size:80px;opacity:.08;
+}
+.namaz-hero h2{font-size:18px;font-weight:700;color:var(--cream);margin-bottom:3px;}
+.namaz-hero p{font-size:12px;color:var(--gold2);opacity:.8;}
+.namaz-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+.namaz-card{
+  background:var(--glass);border:1px solid var(--border);
+  border-radius:var(--r);padding:14px;cursor:pointer;transition:all .2s;
+}
+.namaz-card:hover{border-color:var(--gold);background:rgba(201,168,76,.08);}
+.n-icon{font-size:24px;margin-bottom:6px;}
+.n-name{font-size:13px;font-weight:700;color:var(--cream);margin-bottom:3px;}
+.n-rakat{font-size:11px;color:var(--gold2);margin-bottom:3px;}
+.n-time{font-size:10px;color:rgba(253,246,227,.38);}
+
+/* Namaz Full Screen */
+.nf-screen{
+  position:fixed;inset:0;z-index:400;
+  background:var(--dark);display:none;flex-direction:column;
+}
+.nf-screen.on{display:flex;}
+.nf-topbar{
+  background:rgba(7,26,16,.95);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  padding:10px 16px;display:flex;align-items:center;gap:10px;flex-shrink:0;
+}
+.nf-back{
+  width:38px;height:38px;background:rgba(201,168,76,.12);
+  border:1px solid var(--border);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size:17px;color:var(--gold2);flex-shrink:0;
+}
+.nf-title{font-size:17px;font-weight:700;color:var(--cream);}
+.nf-sub{font-size:11px;color:var(--gold2);opacity:.65;margin-top:1px;}
+.nf-body{flex:1;overflow-y:auto;padding:14px 14px 30px;}
+.nf-section{
+  background:var(--glass);border:1px solid var(--border);
+  border-radius:var(--r);margin-bottom:12px;overflow:hidden;
+}
+.nf-sec-head{
+  background:linear-gradient(135deg,rgba(13,74,46,.7),rgba(30,122,71,.5));
+  padding:13px 16px;display:flex;align-items:center;gap:10px;cursor:pointer;
+}
+.nf-sec-ico{font-size:19px;}
+.nf-sec-title{font-size:14px;font-weight:700;color:var(--cream);flex:1;}
+.nf-sec-arrow{color:var(--gold2);font-size:12px;transition:transform .25s;}
+.nf-sec-arrow.open{transform:rotate(90deg);}
+.nf-sec-body{padding:15px 17px;display:none;animation:fadeUp .25s ease;}
+.nf-sec-body.open{display:block;}
+.nf-step{display:flex;gap:12px;margin-bottom:18px;align-items:flex-start;}
+.nf-step-n{
+  width:28px;height:28px;
+  background:linear-gradient(135deg,var(--emerald2),var(--emerald3));
+  color:var(--gold2);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:700;flex-shrink:0;margin-top:2px;
+}
+.nf-step-title{font-size:13px;font-weight:700;color:var(--gold2);margin-bottom:4px;}
+.nf-step-desc{font-size:12px;color:rgba(253,246,227,.75);line-height:1.8;}
+.nf-arabic{
+  font-family:'Amiri',serif;font-size:20px;
+  color:var(--gold2);direction:rtl;text-align:center;
+  padding:13px;background:rgba(0,0,0,.25);
+  border-radius:10px;margin:9px 0;line-height:2.2;
+  border:1px solid var(--border);
+}
+.nf-translit{
+  text-align:center;font-size:12px;
+  color:rgba(253,246,227,.5);margin:-5px 0 9px;font-style:italic;
+}
+.nf-meaning{
+  text-align:center;font-size:12px;
+  color:rgba(253,246,227,.65);
+  background:rgba(201,168,76,.07);
+  padding:8px 12px;border-radius:8px;margin-bottom:9px;
+}
+.nf-tip{
+  background:rgba(201,168,76,.08);
+  border-left:3px solid var(--gold);
+  padding:9px 12px;border-radius:0 8px 8px 0;
+  font-size:12px;color:rgba(253,246,227,.7);
+  margin-top:8px;line-height:1.7;
+}
+
+/* ══════════ ZIKR ══════════ */
+.ztabs{display:flex;gap:7px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px;scrollbar-width:none;}
+.ztabs::-webkit-scrollbar{display:none;}
+.ztab{
+  flex-shrink:0;background:rgba(255,255,255,.06);border:none;
+  color:rgba(253,246,227,.6);padding:7px 14px;
+  border-radius:20px;font-family:'Noto Serif Bengali',serif;
+  font-size:11px;cursor:pointer;white-space:nowrap;transition:all .2s;
+}
+.ztab.on{background:rgba(201,168,76,.2);color:var(--gold2);}
+.zikr-card{
+  background:var(--glass);border:1px solid var(--border);
+  border-radius:var(--r);padding:20px;text-align:center;
+}
+.zikr-arabic{
+  font-family:'Amiri',serif;font-size:28px;
+  color:var(--gold2);line-height:2;direction:rtl;
+  margin-bottom:8px;
+  text-shadow:0 2px 8px rgba(201,168,76,.2);
+}
+.zikr-text{font-size:14px;color:var(--cream);margin-bottom:3px;font-weight:600;}
+.zikr-meaning{font-size:12px;color:rgba(253,246,227,.5);margin-bottom:12px;}
+.zikr-target{font-size:12px;color:var(--gold2);}
+.counter-wrap{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:16px;}
+.counter-num{
+  font-family:'Cinzel',serif;font-size:56px;
+  color:var(--gold2);line-height:1;
+  text-shadow:0 4px 12px rgba(201,168,76,.3);
+}
+.counter-btn{
+  width:88px;height:88px;border-radius:50%;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));
+  border:none;font-size:30px;cursor:pointer;
+  box-shadow:0 6px 24px rgba(201,168,76,.5);
+  transition:all .1s;
+}
+.counter-btn:active{transform:scale(.88);}
+.counter-reset{
+  background:none;border:1px solid rgba(255,255,255,.15);
+  color:rgba(253,246,227,.4);font-family:'Noto Serif Bengali',serif;
+  font-size:12px;padding:6px 16px;border-radius:20px;cursor:pointer;
+  transition:all .2s;
+}
+.counter-reset:hover{border-color:var(--border2);color:var(--cream);}
+
+/* ══════════ PROFILE MODAL ══════════ */
+.pm-overlay{
+  display:none;position:fixed;inset:0;
+  background:rgba(0,0,0,.88);backdrop-filter:blur(8px);
+  z-index:600;align-items:center;justify-content:center;
+}
+.pm-overlay.on{display:flex;}
+.pm-box{
+  background:linear-gradient(160deg,#0a1f10,#122b1c);
+  border:1px solid var(--border2);border-radius:20px;
+  padding:26px 22px;width:92%;max-width:360px;
+  position:relative;animation:fadeUp .3s ease both;
+  box-shadow:0 20px 60px rgba(0,0,0,.6);
+}
+.pm-close{position:absolute;top:12px;right:14px;background:none;border:none;color:rgba(253,246,227,.35);font-size:19px;cursor:pointer;}
+.pm-title{text-align:center;font-size:17px;font-weight:700;color:var(--gold2);margin-bottom:18px;}
+.pm-av-wrap{display:flex;flex-direction:column;align-items:center;gap:13px;margin-bottom:20px;}
+.pm-avatar{
+  width:94px;height:94px;border-radius:50%;
+  border:3px solid var(--gold);
+  background:linear-gradient(135deg,var(--gold),var(--gold2));
+  display:flex;align-items:center;justify-content:center;
+  font-size:38px;font-weight:700;color:var(--text);overflow:hidden;
+  box-shadow:0 0 0 6px rgba(201,168,76,.1);
+}
+.pm-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;}
+.pm-upload-btn{
+  background:rgba(201,168,76,.12);
+  border:1px solid var(--border2);color:var(--gold2);
+  font-family:'Noto Serif Bengali',serif;font-size:13px;
+  padding:10px 20px;border-radius:12px;cursor:pointer;transition:all .2s;
+}
+.pm-upload-btn:hover{background:rgba(201,168,76,.25);}
+.pm-hint{font-size:11px;color:rgba(253,246,227,.3);text-align:center;}
+.pm-save{
+  width:100%;padding:12px;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));
+  border:none;color:var(--text);
+  font-family:'Noto Serif Bengali',serif;
+  font-size:14px;font-weight:700;border-radius:12px;cursor:pointer;
+  box-shadow:0 4px 14px rgba(201,168,76,.3);
+}
+.pm-msg{text-align:center;font-size:12px;margin-top:9px;color:#5ddb8a;min-height:15px;}
+
+/* ══════════ ADMIN MODAL ══════════ */
+.mo{
+  display:none;position:fixed;inset:0;
+  background:rgba(0,0,0,.88);backdrop-filter:blur(8px);
+  z-index:700;align-items:center;justify-content:center;
+}
+.mo.on{display:flex;}
+.mo-box{
+  background:linear-gradient(160deg,#0a1f10,#122b1c);
+  border:1px solid var(--border2);border-radius:20px;
+  padding:26px 22px;width:92%;max-width:400px;
+  position:relative;animation:fadeUp .3s ease both;
+  box-shadow:0 20px 60px rgba(0,0,0,.6);
+}
+.mo-close{position:absolute;top:12px;right:14px;background:none;border:none;color:rgba(253,246,227,.35);font-size:19px;cursor:pointer;}
+.mo-title{text-align:center;font-size:17px;font-weight:700;color:var(--gold2);margin-bottom:4px;}
+.mo-sub{text-align:center;font-size:12px;color:rgba(253,246,227,.35);margin-bottom:20px;}
+.mo-saved{
+  display:flex;align-items:center;gap:7px;
+  background:rgba(42,138,87,.15);border:1px solid rgba(42,138,87,.3);
+  border-radius:9px;padding:8px 12px;font-size:12px;color:#5ddb8a;
+  margin-bottom:14px;
+}
+.mo-field{margin-bottom:14px;}
+.mo-field label{display:block;font-size:11px;color:var(--gold2);margin-bottom:7px;letter-spacing:.5px;text-transform:uppercase;}
+.mo-field input{
+  width:100%;background:rgba(0,0,0,.4);
+  border:1px solid var(--border);border-radius:10px;
+  color:var(--cream);font-family:'Noto Serif Bengali',serif;
+  font-size:13px;padding:11px 14px;outline:none;transition:all .2s;
+}
+.mo-field input:focus{border-color:var(--gold);}
+.mo-field input::placeholder{color:rgba(253,246,227,.25);}
+.mo-hint{font-size:11px;color:rgba(253,246,227,.28);margin-top:5px;}
+.mo-btns{display:flex;gap:9px;margin-top:6px;}
+.mo-btn{
+  flex:1;padding:11px;border-radius:10px;border:none;
+  font-family:'Noto Serif Bengali',serif;font-size:13px;font-weight:700;cursor:pointer;
+  transition:all .2s;
+}
+.mo-btn.p{background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--text);}
+.mo-btn.p:hover{box-shadow:0 4px 14px rgba(201,168,76,.4);}
+.mo-btn.s{background:rgba(255,255,255,.07);color:var(--cream);}
+.mo-msg{text-align:center;font-size:12px;margin-top:9px;min-height:15px;}
+.mo-msg.ok{color:#5ddb8a;}.mo-msg.er{color:#ff7a7a;}
+
+/* ══════════ BOTTOM NAV ══════════ */
+.bnav{
+  position:fixed;bottom:0;left:0;right:0;z-index:100;
+  background:rgba(4,12,7,.97);
+  border-top:1px solid var(--border);
+  display:flex;padding:6px 0 9px;
+  backdrop-filter:blur(20px);
+}
+.nav-item{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
+  cursor:pointer;padding:4px 0;border:none;background:none;opacity:.4;
+  transition:opacity .2s;
+}
+.nav-item.on{opacity:1;}
+.nav-item.on .nav-icon-wrap{
+  background:rgba(201,168,76,.15);
+  border-radius:12px;
+}
+.nav-icon-wrap{padding:4px 14px;border-radius:12px;}
+.nav-icon{font-size:20px;}
+.nav-label{font-family:'Noto Serif Bengali',serif;font-size:10px;color:var(--cream);}
+.nav-item.on .nav-label{color:var(--gold2);}
+
+/* ══════════ SHARED ══════════ */
+.loading-wrap{text-align:center;padding:36px 20px;}
+.spin{
+  width:42px;height:42px;
+  border:3px solid rgba(201,168,76,.15);
+  border-top-color:var(--gold);border-radius:50%;
+  animation:spin .8s linear infinite;margin:0 auto 12px;
+}
+.load-text{color:var(--gold2);font-size:13px;opacity:.7;}
+.error-box{
+  background:rgba(180,40,40,.12);
+  border:1px solid rgba(255,100,100,.25);
+  border-radius:10px;padding:14px;
+  text-align:center;color:#ff8a8a;font-size:13px;margin:8px 0;
+}
+.more-btn{
+  width:100%;padding:13px;
+  background:rgba(201,168,76,.08);
+  border:1px solid var(--border);
+  color:var(--gold2);border-radius:var(--r);
+  font-family:'Noto Serif Bengali',serif;font-size:13px;cursor:pointer;
+  margin-top:6px;transition:all .2s;
+}
+.more-btn:hover{background:rgba(201,168,76,.18);}
+
+/* ══════════ ANIMATIONS ══════════ */
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideDown{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+</style>
+</head>
+<body>
+
+<!-- AUTH SCREEN -->
+<div class="auth-screen" id="authScreen">
+  <div class="auth-ornament">✦ بِسْمِ اللّٰهِ ✦</div>
+  <div class="auth-logo">🕯️</div>
+  <div class="auth-appname">Hidaya · هِدَايَة · হেদায়া</div>
+  <div class="auth-arabic">هِدَايَة — الطريق إلى الله</div>
+  <div class="auth-tagline" id="authTagline">ইসলামিক লাইফ অ্যাপ</div>
+  <div class="auth-card">
+    <div class="auth-tabs">
+      <button class="atab on" id="tab_l" onclick="aTab('l',this)">লগইন</button>
+      <button class="atab" id="tab_r" onclick="aTab('r',this)">নতুন অ্যাকাউন্ট</button>
+    </div>
+    <div id="loginForm">
+      <div class="afield"><label id="lEmailLbl">ইমেইল</label><input type="email" id="lEmail" placeholder="example@gmail.com" autocomplete="email"/></div>
+      <div class="afield"><label id="lPassLbl">পাসওয়ার্ড</label><input type="password" id="lPass" placeholder="••••••••" autocomplete="current-password"/></div>
+      <button class="auth-submit" id="lBtn" onclick="doLogin()">🔐 <span id="loginBtnText">লগইন করুন</span></button>
+      <div class="reset-link" onclick="doReset()" id="forgotPassText">পাসওয়ার্ড ভুলে গেছেন?</div>
+    </div>
+    <div id="regForm" style="display:none">
+      <div class="afield"><label id="rNameLbl">নাম</label><input type="text" id="rName" placeholder="আপনার নাম" autocomplete="name"/></div>
+      <div class="afield"><label id="rEmailLbl">ইমেইল</label><input type="email" id="rEmail" placeholder="example@gmail.com" autocomplete="email"/></div>
+      <div class="afield"><label id="rPassLbl">পাসওয়ার্ড</label><input type="password" id="rPass" placeholder="•••••••• (৬+ অক্ষর)" autocomplete="new-password"/></div>
+      <button class="auth-submit" id="rBtn" onclick="doReg()">✅ <span id="regBtnText">অ্যাকাউন্ট তৈরি করুন</span></button>
+    </div>
+    <div class="auth-divider"><span id="orText">অথবা</span></div>
+    <button class="google-btn" id="gBtn" onclick="doGoogle()">
+      <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.2l6.7-6.7C35.8 2.5 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.8 6C12.4 13.2 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8C43.6 37.4 46.5 31.4 46.5 24.5z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.8-6A24 24 0 0 0 0 24c0 3.9.9 7.5 2.7 10.7l7.8-6z"/><path fill="#34A853" d="M24 48c6.2 0 11.4-2 15.2-5.5l-7.5-5.8c-2 1.4-4.7 2.2-7.7 2.2-6.2 0-11.5-3.7-13.5-9l-7.8 6C6.6 42.6 14.6 48 24 48z"/></svg>
+      <span id="googleBtnText">Google দিয়ে প্রবেশ করুন</span>
+    </button>
+    <div class="auth-msg" id="aMsg"></div>
+  </div>
+</div>
+
+<!-- ADMIN MODAL -->
+<div class="mo" id="mAdmin">
+  <div class="mo-box">
+    <button class="mo-close" onclick="closeMo('mAdmin')">✕</button>
+    <div class="mo-title">⚙️ Configuration</div>
+    <div class="mo-sub" id="adminSubText">OpenRouter API সেটিংস</div>
+    <div id="moSavedBadge" class="mo-saved" style="display:none">✅ <span id="apiActiveText">API চালু আছে</span></div>
+    <div class="mo-field"><label id="apiKeyLbl">OpenRouter API Key</label><input type="password" id="aKey" placeholder="sk-or-v1-..."/><p class="mo-hint" id="apiKeyHint">🔗 openrouter.ai থেকে ফ্রি Key নিন</p></div>
+    <div class="mo-field"><label id="modelLbl">Model ID</label><input type="text" id="aMdl" placeholder="google/gemini-flash-1.5"/><p class="mo-hint" id="modelHint">পরামর্শ: google/gemini-flash-1.5</p></div>
+    <div class="mo-btns">
+      <button class="mo-btn s" onclick="closeMo('mAdmin')" id="cancelBtn">বাতিল</button>
+      <button class="mo-btn p" onclick="saveAPI()" id="saveBtn">💾 সেভ করুন</button>
+    </div>
+    <div class="mo-msg" id="moMsg"></div>
+  </div>
+</div>
+
+<!-- PASS MODAL -->
+<div class="mo" id="mPass">
+  <div class="mo-box">
+    <button class="mo-close" onclick="closeMo('mPass')">✕</button>
+    <div class="mo-title">🔐</div>
+    <div class="mo-sub"></div>
+    <div class="mo-field"><input type="password" id="pInp" placeholder="••••••••"/></div>
+    <div class="mo-btns">
+      <button class="mo-btn s" onclick="closeMo('mPass')">✕</button>
+      <button class="mo-btn p" onclick="chkPass()">→</button>
+    </div>
+    <div class="mo-msg" id="pMsg"></div>
+  </div>
+</div>
+
+<!-- PROFILE MODAL -->
+<div class="pm-overlay" id="pmOverlay">
+  <div class="pm-box">
+    <button class="pm-close" onclick="closePM()">✕</button>
+    <div class="pm-title" id="pmTitle">📷 প্রোফাইল ছবি</div>
+    <div class="pm-av-wrap">
+      <div class="pm-avatar" id="pmAv">?</div>
+      <button class="pm-upload-btn" onclick="document.getElementById('pmFile').click()">📁 <span id="choosePhotoText">ছবি বেছে নিন</span></button>
+      <input type="file" id="pmFile" accept="image/*" style="display:none" onchange="onPhotoSel(event)"/>
+      <p class="pm-hint" id="pmHint">JPG, PNG — সর্বোচ্চ 2MB</p>
+    </div>
+    <button class="pm-save" onclick="savePhoto()"><span id="savePhotoText">✅ সেভ করুন</span></button>
+    <div class="pm-msg" id="pmMsg"></div>
+  </div>
+</div>
+
+<!-- EBOOK READER -->
+<div class="ebook-screen" id="ebScreen">
+  <div class="eb-topbar">
+    <div class="eb-back" onclick="closeEbook()">←</div>
+    <div class="eb-info">
+      <div class="eb-title-top" id="ebTitle">বই</div>
+      <div class="eb-author-top" id="ebAuthorTop"></div>
+    </div>
+    <div class="eb-controls">
+      <button class="eb-ctrl" onclick="ebFont()" title="Font">A</button>
+      <button class="eb-ctrl" onclick="ebTheme()">🎨</button>
+    </div>
+  </div>
+  <div class="eb-body" id="ebBody"></div>
+</div>
+
+<!-- NAMAZ FULL SCREEN -->
+<div class="nf-screen" id="nfScreen">
+  <div class="nf-topbar">
+    <div class="nf-back" onclick="closeNF()">←</div>
+    <div>
+      <div class="nf-title" id="nfTitle">নামাজ</div>
+      <div class="nf-sub" id="nfSub"></div>
+    </div>
+  </div>
+  <div class="nf-body" id="nfBody"></div>
+</div>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="tl">
+    <div class="t-logo" id="tLogo" onclick="logoTap()">🕯️</div>
+    <div class="t-brand">
+      <div class="t-name">Hidaya · هِدَايَة</div>
+      <div class="t-sub" id="tSub">ইসলামিক গাইডেন্স</div>
+    </div>
+  </div>
+  <div class="tr">
+    <button class="lang-pill" id="lngBtn" onclick="toggleLang()">EN</button>
+    <div class="api-indicator" id="apiDot"></div>
+    <div class="u-avatar-btn" id="uBtn" onclick="toggleUMenu()">👤</div>
+  </div>
+</div>
+
+<!-- USER MENU -->
+<div class="umenu" id="uMenu">
+  <div class="u-info">
+    <div class="u-av-big" id="uAvBig">?</div>
+    <div>
+      <div class="u-nm" id="uName">User</div>
+      <div class="u-em" id="uEmail"></div>
+    </div>
+  </div>
+  <button class="umenu-btn photo" onclick="openPM()">📷 <span id="profilePhotoText">প্রোফাইল ছবি</span></button>
+  <button class="umenu-btn out" onclick="doSignOut()">🚪 <span id="signOutText">সাইন আউট</span></button>
+</div>
+
+<!-- HOME PAGE -->
+<div class="pg on" id="pg-home">
+  <div class="feed-hero">
+    <div class="bismillah-big">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيمِ</div>
+    <div class="feed-greeting" id="hTit">আপনার হেদায়েতের ফিড</div>
+    <div class="feed-tagline" id="hSub">জ্ঞান, অনুপ্রেরণা ও হেদায়েত</div>
+  </div>
+  <div id="homeSetup"></div>
+  <div class="ftabs">
+    <button class="ftab on" onclick="switchFeed('all',this)"><span class="ftt">📰 সব</span></button>
+    <button class="ftab" onclick="switchFeed('life',this)"><span class="ftt">✨ জীবনযাপন</span></button>
+    <button class="ftab" onclick="switchFeed('history',this)"><span class="ftt">📜 ইতিহাস</span></button>
+    <button class="ftab" onclick="switchFeed('quran',this)"><span class="ftt">📖 কুরআন</span></button>
+    <button class="ftab" onclick="switchFeed('science',this)"><span class="ftt">🔬 বিজ্ঞান</span></button>
+    <button class="ftab" onclick="switchFeed('prophet',this)"><span class="ftt">🕌 নবীজীর জীবন</span></button>
+  </div>
+  <div id="feedBox"></div>
+  <button class="more-btn" id="moreBtn" onclick="moreFeed()" style="display:none">🔄 <span id="moreFeedText">আরো পোস্ট</span></button>
+</div>
+
+<!-- DUA PAGE -->
+<div class="pg" id="pg-dua">
+  <div class="sec-head"><div class="sec-title">🤲 <span id="dTit">দোয়া খুঁজুন</span></div><div class="sec-sub" id="dSub">কুরআন ও হাদিস থেকে সঠিক দোয়া</div></div>
+  <div id="duaSetup"></div>
+  <div class="cat-pills">
+    <button class="cpill" onclick="setCat(this,'রোগমুক্তির দোয়া','Dua for healing and recovery')">❤️ <span class="ctn">রোগমুক্তি</span></button>
+    <button class="cpill" onclick="setCat(this,'রিজিক বৃদ্ধির দোয়া','Dua for increase in provision')">💰 <span class="ctn">রিজিক</span></button>
+    <button class="cpill" onclick="setCat(this,'পরীক্ষায় সফলতার দোয়া','Dua for exam success')">📚 <span class="ctn">পরীক্ষা</span></button>
+    <button class="cpill" onclick="setCat(this,'বিপদমুক্তির দোয়া','Dua for protection from calamity')">🆘 <span class="ctn">বিপদ</span></button>
+    <button class="cpill" onclick="setCat(this,'বিবাহের দোয়া','Dua for marriage and spouse')">💍 <span class="ctn">বিবাহ</span></button>
+    <button class="cpill" onclick="setCat(this,'মানসিক শান্তির দোয়া','Dua for peace of mind')">🧘 <span class="ctn">শান্তি</span></button>
+    <button class="cpill" onclick="setCat(this,'সফরের দোয়া','Dua for travel and journey')">✈️ <span class="ctn">সফর</span></button>
+    <button class="cpill" onclick="setCat(this,'ঘুমের দোয়া','Dua before sleeping')">🌙 <span class="ctn">ঘুম</span></button>
+    <button class="cpill" onclick="setCat(this,'সন্তানের জন্য দোয়া','Dua for children')">👶 <span class="ctn">সন্তান</span></button>
+    <button class="cpill" onclick="setCat(this,'তওবার দোয়া','Dua for repentance')">💫 <span class="ctn">তওবা</span></button>
+  </div>
+  <div class="input-card">
+    <span class="input-label" id="dLbl">আপনার প্রয়োজন লিখুন:</span>
+    <div class="input-row">
+      <textarea id="dInp" placeholder="যেমন: পরীক্ষায় পাস করার দোয়া চাই..." rows="3"></textarea>
+      <button class="search-btn" id="dBtn" onclick="findDua()"><span style="font-size:20px">🤲</span><span id="dBtnT">খুঁজুন</span></button>
+    </div>
+  </div>
+  <div class="loading-wrap" id="dLoad" style="display:none"><div class="spin"></div><p class="load-text" id="duaLoadText">দোয়া খোঁজা হচ্ছে...</p></div>
+  <div class="result-card" id="dRes">
+    <div class="result-head"><div class="result-head-ico">📖</div><div class="result-head-text"><h3 id="dResT">দোয়া</h3><p id="dResP">কুরআন ও হাদিস থেকে</p></div></div>
+    <div class="result-body" id="dBody"></div>
+    <div class="result-actions">
+      <button class="act-btn" id="dCpBtn" onclick="cpDua()">📋 <span id="copyText">কপি</span></button>
+      <button class="act-btn" onclick="shrDua()">📤 <span id="shareText">শেয়ার</span></button>
+      <button class="act-btn" onclick="newDua()">🔄 <span id="newText">নতুন</span></button>
+    </div>
+  </div>
+  <div class="error-box" id="dErr" style="display:none"></div>
+</div>
+
+<!-- BOOKS PAGE -->
+<div class="pg" id="pg-books">
+  <div class="sec-head"><div class="sec-title">📚 <span id="bkTit">ইসলামিক বই</span></div><div class="sec-sub" id="bkSub">AI কিউরেটেড লাইব্রেরি</div></div>
+  <div id="booksSetup"></div>
+  <div class="loading-wrap" id="bkLoad" style="display:none"><div class="spin"></div><p class="load-text" id="bkLoadText">বই সংগ্রহ হচ্ছে...</p></div>
+  <div class="books-grid" id="bGrid"></div>
+  <button class="more-btn" id="bkMore" onclick="moreBooks()" style="display:none;margin-top:8px">🔄 <span id="moreBooksText">আরো বই</span></button>
+</div>
+
+<!-- HADITH PAGE -->
+<div class="pg" id="pg-hadith">
+  <div class="sec-head"><div class="sec-title">💬 <span id="hdTit">হাদিস</span></div><div class="sec-sub" id="hdSub">নবীজী (সা.) এর বাণী</div></div>
+  <div id="hadithSetup"></div>
+  <button class="gen-btn" id="hdBtn" onclick="genHadith()">✨ <span id="newHadithText">নতুন হাদিস দেখুন</span></button>
+  <div class="loading-wrap" id="hdLoad" style="display:none"><div class="spin"></div><p class="load-text" id="hdLoadText">হাদিস লোড হচ্ছে...</p></div>
+  <div id="hdBox"></div>
+  <div class="error-box" id="hdErr" style="display:none"></div>
+</div>
+
+<!-- NAMAZ PAGE -->
+<div class="pg" id="pg-namaz">
+  <div class="namaz-hero">
+    <h2>🕌 <span id="namazTitle">নামাজ গাইড</span></h2>
+    <p id="namazSubTitle">প্রতিটি নামাজের সম্পূর্ণ নিয়মকানুন ও দোয়া</p>
+  </div>
+  <div class="namaz-grid" id="nGrid"></div>
+  <div style="margin-top:18px">
+    <div class="sec-head" style="padding:0 0 13px"><div class="sec-title" style="font-size:16px">📿 <span id="zikrTitle">তাসবীহ কাউন্টার</span></div></div>
+    <div class="ztabs">
+      <button class="ztab on" onclick="setZ(this,'سُبْحَانَ اللّٰهِ','সুবহানাল্লাহ','Subhanallah','আল্লাহ পবিত্র','Allah is pure',33)">সুবহানাল্লাহ</button>
+      <button class="ztab" onclick="setZ(this,'اَلْحَمْدُ لِلّٰهِ','আলহামদুলিল্লাহ','Alhamdulillah','সব প্রশংসা আল্লাহর','All praise to Allah',33)">আলহামদুলিল্লাহ</button>
+      <button class="ztab" onclick="setZ(this,'اَللّٰهُ اَكْبَرُ','আল্লাহু আকবার','Allahu Akbar','আল্লাহ সবচেয়ে বড়','Allah is the Greatest',34)">আল্লাহু আকবার</button>
+      <button class="ztab" onclick="setZ(this,'لَا إِلَٰهَ إِلَّا اللّٰهُ','লা ইলাহা ইল্লাল্লাহ','La ilaha illallah','আল্লাহ ছাড়া ইলাহ নেই','None worthy of worship except Allah',100)">লা ইলাহা</button>
+      <button class="ztab" onclick="setZ(this,'أَسْتَغْفِرُ اللّٰهَ','আস্তাগফিরুল্লাহ','Astaghfirullah','আল্লাহর কাছে ক্ষমা','I seek forgiveness from Allah',100)">আস্তাগফিরুল্লাহ</button>
+    </div>
+    <div class="zikr-card">
+      <div class="zikr-arabic" id="zAr">سُبْحَانَ اللّٰهِ</div>
+      <div class="zikr-text" id="zTxt">সুবহানাল্লাহ</div>
+      <div class="zikr-meaning" id="zMean">আল্লাহ পবিত্র</div>
+      <div class="zikr-target" id="zTgt">লক্ষ্য: ৩৩ বার</div>
+      <div class="counter-wrap">
+        <div class="counter-num" id="zCnt">0</div>
+        <button class="counter-btn" onclick="tapZ()">📿</button>
+        <button class="counter-reset" onclick="rstZ()" id="resetText">রিসেট</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bnav" id="bNav" style="display:none">
+  <button class="nav-item on" onclick="nav('home',this)"><div class="nav-icon-wrap"><span class="nav-icon">🏠</span></div><span class="nav-label" id="n1">হোম</span></button>
+  <button class="nav-item" onclick="nav('dua',this)"><div class="nav-icon-wrap"><span class="nav-icon">🤲</span></div><span class="nav-label" id="n2">দোয়া</span></button>
+  <button class="nav-item" onclick="nav('books',this)"><div class="nav-icon-wrap"><span class="nav-icon">📚</span></div><span class="nav-label" id="n3">বই</span></button>
+  <button class="nav-item" onclick="nav('hadith',this)"><div class="nav-icon-wrap"><span class="nav-icon">💬</span></div><span class="nav-label" id="n4">হাদিস</span></button>
+  <button class="nav-item" onclick="nav('namaz',this)"><div class="nav-icon-wrap"><span class="nav-icon">🕌</span></div><span class="nav-label" id="n5">নামাজ</span></button>
+</div>
+
+<script>
+'use strict';
+/* ══════════════════════════════════
+   FIREBASE
+══════════════════════════════════ */
+var _fb, _auth, _db;
+try {
+  _fb   = firebase.initializeApp({apiKey:"AIzaSyBCETQ_ioGuX9wJr8cMNK3pGykndzYbwe4",authDomain:"noor-e018b.firebaseapp.com",databaseURL:"https://noor-e018b-default-rtdb.firebaseio.com",projectId:"noor-e018b",storageBucket:"noor-e018b.firebasestorage.app",messagingSenderId:"659957714092",appId:"1:659957714092:web:c870ed45a68ed2d96f6309"});
+  _auth = firebase.auth(_fb);
+  _db   = firebase.firestore(_fb);
+  _auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){});
+} catch(e){ console.error('Firebase:',e); }
+
+/* ══════════════════════════════════
+   STATE
+══════════════════════════════════ */
+var PASS='Mdnajid017@', LANG=localStorage.getItem('hidaya_lang')||'bn';
+var API={key:'',model:''};
+var CU=null, logoTaps=0, logoTimer=null;
+var lastDua='', zCnt=0, zTgt=33;
+var feedCat='all', feedPg=0;
+var allBooks=[], booksLoaded=false, hadithLoaded=false, namazBuilt=false;
+var ebFontIdx=1, ebThemeIdx=0;
+var ebChapters=[], ebBook=null, ebBookIdx=-1;
+var pendingPhoto=null;
+
+/* ══════════════════════════════════
+   AUTH LISTENER
+══════════════════════════════════ */
+if(_auth){
+  _auth.onAuthStateChanged(function(user){
+    if(user){
+      CU=user;
+      var nm=user.displayName||user.email.split('@')[0];
+      g('uName').textContent=nm;
+      g('uEmail').textContent=user.email||'';
+      setAvatar(null,nm);
+      g('authScreen').classList.add('gone');
+      g('bNav').style.display='flex';
+      g('uMenu').classList.remove('on');
+      applyLang();
+      buildNamaz();
+      loadAPIFromDB();
+      setTimeout(loadSavedPhoto,600);
+    } else {
+      CU=null;
+      g('authScreen').classList.remove('gone');
+      g('bNav').style.display='none';
+      setDot();
+      feedPg=0;allBooks=[];booksLoaded=false;hadithLoaded=false;namazBuilt=false;
+      g('feedBox').innerHTML='';g('bGrid').innerHTML='';g('hdBox').innerHTML='';g('nGrid').innerHTML='';
+    }
+  });
+}
+
+function g(id){return document.getElementById(id);}
+
+/* ══════════════════════════════════
+   AUTH ACTIONS
+══════════════════════════════════ */
+function aTab(t,btn){
+  document.querySelectorAll('.atab').forEach(function(b){b.classList.remove('on');});btn.classList.add('on');
+  g('loginForm').style.display=t==='l'?'block':'none';
+  g('regForm').style.display=t==='r'?'block':'none';
+  g('aMsg').textContent='';
+}
+function setAMsg(m,t){var e=g('aMsg');e.textContent=m;e.className='auth-msg '+(t||'');}
+function setALoad(v){['lBtn','rBtn','gBtn'].forEach(function(id){var e=g(id);if(e)e.disabled=v;});}
+function authErrMsg(code){
+  var b=LANG==='bn';
+  var mp={
+    'auth/user-not-found':     b?'❌ অ্যাকাউন্ট পাওয়া যায়নি।':'❌ Account not found.',
+    'auth/wrong-password':     b?'❌ পাসওয়ার্ড ভুল।':'❌ Wrong password.',
+    'auth/invalid-credential': b?'❌ ইমেইল বা পাসওয়ার্ড ভুল। (অথবা Google Config সমস্যা)':'❌ Invalid credential.',
+    'auth/invalid-email':      b?'❌ ইমেইল সঠিক নয়।':'❌ Invalid email address.',
+    'auth/email-already-in-use':b?'❌ এই ইমেইল ইতিমধ্যে ব্যবহৃত।':'❌ Email already in use.',
+    'auth/weak-password':      b?'❌ পাসওয়ার্ড কমপক্ষে ৬ অক্ষর হতে হবে।':'❌ Password must be at least 6 characters.',
+    'auth/too-many-requests':  b?'❌ অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পর চেষ্টা করুন।':'❌ Too many attempts. Try later.',
+    'auth/network-request-failed':b?'❌ ইন্টারনেট সংযোগ চেক করুন।':'❌ Check your internet connection.',
+    'auth/popup-blocked':      b?'❌ Popup block হয়েছে। Browser এ allow করুন।':'❌ Popup blocked. Please allow popups.',
+    'auth/operation-not-allowed':b?'❌ Firebase Console এ Google Login চালু নেই!':'❌ Google Login is not enabled in Firebase.',
+    'auth/unauthorized-domain':b?'❌ এই ডোমেইনটি Firebase-এ অনুমোদিত নয়।':'❌ Domain is not authorized in Firebase.',
+    'auth/popup-closed-by-user':''
+  };
+  return mp[code];
+}
+async function doLogin(){
+  var email=g('lEmail').value.trim(),pass=g('lPass').value;
+  if(!email||!pass){setAMsg(LANG==='bn'?'সব তথ্য দিন।':'Please fill all fields.','er');return;}
+  setALoad(true);setAMsg(LANG==='bn'?'লগইন হচ্ছে...':'Signing in...','');
+  try{await _auth.signInWithEmailAndPassword(email,pass);}
+  catch(e){var m=authErrMsg(e.code) || ('❌ '+e.message); setAMsg(m,'er');setALoad(false);}
+}
+async function doReg(){
+  var name=g('rName').value.trim(),email=g('rEmail').value.trim(),pass=g('rPass').value;
+  if(!name||!email||!pass){setAMsg(LANG==='bn'?'সব তথ্য দিন।':'Fill all fields.','er');return;}
+  if(pass.length<6){setAMsg(LANG==='bn'?'❌ পাসওয়ার্ড কমপক্ষে ৬ অক্ষর।':'❌ Password needs 6+ characters.','er');return;}
+  setALoad(true);setAMsg(LANG==='bn'?'অ্যাকাউন্ট তৈরি হচ্ছে...':'Creating account...','');
+  try{
+    var cred=await _auth.createUserWithEmailAndPassword(email,pass);
+    await cred.user.updateProfile({displayName:name});
+    setAMsg(LANG==='bn'?'✅ অ্যাকাউন্ট তৈরি হয়েছে! 🎉':'✅ Account created! 🎉','ok');
+  }catch(e){var m=authErrMsg(e.code) || ('❌ '+e.message); setAMsg(m,'er');setALoad(false);}
+}
+async function doGoogle(){
+  if(window.location.protocol === 'file:'){
+    setAMsg(LANG==='bn'?'❌ Google লগইন ফাইল থেকে কাজ করে না। সার্ভারে হোস্ট করুন।':'❌ Google login requires a live server, not local files.','er');
+    return;
+  }
+  setALoad(true);setAMsg(LANG==='bn'?'Google লগইন হচ্ছে...':'Signing in with Google...','');
+  try{
+    var p=new firebase.auth.GoogleAuthProvider();
+    p.setCustomParameters({ prompt: 'select_account' });
+    await _auth.signInWithPopup(p);
+  }catch(e){
+    console.error("Google Auth Error:", e);
+    var m=authErrMsg(e.code);
+    if(!m) m = '❌ ' + (e.message || 'Error executing Google Sign-in');
+    setAMsg(m,'er');
+    setALoad(false);
+  }
+}
+async function doReset(){
+  var email=g('lEmail').value.trim();
+  if(!email){setAMsg(LANG==='bn'?'প্রথমে ইমেইল লিখুন।':'Enter your email first.','er');return;}
+  try{await _auth.sendPasswordResetEmail(email);setAMsg(LANG==='bn'?'✅ Reset ইমেইল পাঠানো হয়েছে।':'✅ Reset email sent.','ok');}
+  catch(e){setAMsg('❌ '+e.message,'er');}
+}
+async function doSignOut(){g('uMenu').classList.remove('on');if(_auth)await _auth.signOut();}
+function toggleUMenu(){g('uMenu').classList.toggle('on');}
+document.addEventListener('click',function(e){if(!e.target.closest('#uMenu')&&!e.target.closest('#uBtn'))g('uMenu').classList.remove('on');});
+
+/* ══════════════════════════════════
+   FIRESTORE — API
+══════════════════════════════════ */
+async function loadAPIFromDB(){
+  // Step 1: Try localStorage first (fast, offline)
+  try{
+    var r=JSON.parse(localStorage.getItem('noor_api')||'{}');
+    if(r.key&&r.model){
+      API.key=r.key;API.model=r.model;setDot();
+      g('moSavedBadge').style.display='flex';
+      initContent();
+      syncAPIFromFirestore(); // background sync
+      return;
+    }
+  }catch(e){}
+
+  // Step 2: Try Firestore if localStorage empty
+  if(_db){
+    try{
+      var doc=await _db.collection('admin_config').doc('api').get();
+      if(doc.exists){
+        var d=doc.data();
+        if(d&&d.key&&d.model){
+          API.key=d.key;API.model=d.model;
+          localStorage.setItem('noor_api',JSON.stringify({key:d.key,model:d.model}));
+          setDot();g('moSavedBadge').style.display='flex';
+          initContent();return;
+        }
+      }
+    }catch(e){ console.log("Firestore read error:", e); }
+  }
+  showBanners();
+}
+async function syncAPIFromFirestore(){
+  if(!_db)return;
+  try{
+    var doc=await _db.collection('admin_config').doc('api').get();
+    if(doc.exists){
+      var d=doc.data();
+      if(d&&d.key&&d.model){
+        API.key=d.key;API.model=d.model;
+        localStorage.setItem('noor_api',JSON.stringify({key:d.key,model:d.model}));
+        setDot();
+      }
+    }
+  }catch(e){}
+}
+async function saveAPIToDB(k,m){
+  localStorage.setItem('noor_api',JSON.stringify({key:k,model:m}));
+  if(_db){
+    try{
+      await _db.collection('admin_config').doc('api').set({key:k,model:m,updatedAt:Date.now()});
+    }catch(e){ console.log('Firestore save failed, localStorage saved:', e.message); }
+  }
+}
+
+/* ══════════════════════════════════
+   HELPERS
+══════════════════════════════════ */
+function hasAPI(){return !!(API.key&&API.model);}
+function setDot(){g('apiDot').className='api-indicator'+(hasAPI()?' on':'');}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function closeMo(id){g(id).classList.remove('on');}
+function setAvatar(b64,nm){
+  var init=(nm||'?')[0].toUpperCase();
+  if(b64){
+    g('uAvBig').innerHTML='<img src="'+b64+'">';
+    g('uBtn').innerHTML='<img src="'+b64+'">';
+  }else{
+    g('uAvBig').textContent=init;
+    g('uBtn').textContent=init;
+  }
+}
+function showBanners(){
+  ['homeSetup','duaSetup','booksSetup','hadithSetup'].forEach(function(id){
+    var el=g(id);
+    if(!hasAPI()){el.style.display='block';el.innerHTML=makeBanner();}
+    else el.style.display='none';
+  });
+}
+function makeBanner(){
+  var b=LANG==='bn';
+  // HACKER FIX: Removed the Settings/Setup button so ordinary users cannot trigger Admin Modal
+  return '<div class="setup-banner"><h3>⏳ '+(b?'সার্ভার কনফিগারেশন চলছে':'Server Configuration in Progress')+'</h3>'+
+    '<p>'+(b?'আমাদের সার্ভিসের উন্নতি করা হচ্ছে। অনুগ্রহ করে কিছুক্ষণ পর আবার চেষ্টা করুন।':'We are upgrading our services. Please try again later.')+'</p></div>';
+}
+
+/* ══════════════════════════════════
+   SECRET LOGO — Hidden Admin Panel
+══════════════════════════════════ */
+function logoTap(){
+  logoTaps++;clearTimeout(logoTimer);
+  logoTimer=setTimeout(function(){logoTaps=0;},3000);
+  if(logoTaps>=10){
+    logoTaps=0;clearTimeout(logoTimer);
+    g('pInp').value='';g('pMsg').textContent='';
+    g('mPass').classList.add('on');
+    setTimeout(function(){g('pInp').focus();},150);
+  }
+}
+function chkPass(){
+  var v=g('pInp').value,s=g('pMsg');
+  if(v===PASS){closeMo('mPass');openAdmin();}
+  else{s.textContent='✕';s.className='mo-msg er';g('pInp').value='';g('pInp').focus();}
+}
+g('pInp').addEventListener('keydown',function(e){if(e.key==='Enter')chkPass();});
+function openAdmin(){
+  g('aKey').value=API.key;g('aMdl').value=API.model;
+  g('moSavedBadge').style.display=API.key?'flex':'none';
+  g('moMsg').textContent='';g('mAdmin').classList.add('on');
+}
+async function saveAPI(){
+  var k=g('aKey').value.trim(),m=g('aMdl').value.trim(),s=g('moMsg');
+  if(!k){s.textContent='API Key required';s.className='mo-msg er';return;}
+  if(!m){s.textContent='Model ID required';s.className='mo-msg er';return;}
+  API.key=k;API.model=m;
+  await saveAPIToDB(k,m);
+  s.textContent='✅ Saved!';s.className='mo-msg ok';
+  g('moSavedBadge').style.display='flex';
+  setDot();showBanners();
+  setTimeout(function(){closeMo('mAdmin');initContent();},900);
+}
+
+/* ══════════════════════════════════
+   LANGUAGE SYSTEM
+══════════════════════════════════ */
+var T={
+  bn:{
+    langBtn:'EN', tSub:'ইসলামিক গাইডেন্স',
+    authTagline:'ইসলামিক গাইডেন্স অ্যাপ',
+    tabLogin:'লগইন', tabReg:'নতুন অ্যাকাউন্ট',
+    lEmailLbl:'ইমেইল', lPassLbl:'পাসওয়ার্ড',
+    rNameLbl:'নাম', rEmailLbl:'ইমেইল', rPassLbl:'পাসওয়ার্ড',
+    loginBtnText:'লগইন করুন', regBtnText:'অ্যাকাউন্ট তৈরি করুন',
+    orText:'অথবা', googleBtnText:'Google দিয়ে প্রবেশ করুন',
+    forgotPassText:'পাসওয়ার্ড ভুলে গেছেন?',
+    hTit:'আপনার হেদায়েতের ফিড', hSub:'জ্ঞান, অনুপ্রেরণা ও হেদায়েত',
+    ftabs:['📰 সব','✨ জীবনযাপন','📜 ইতিহাস','📖 কুরআন','🔬 বিজ্ঞান','🕌 নবীজীর জীবন'],
+    moreFeedText:'আরো পোস্ট',
+    dTit:'দোয়া খুঁজুন', dSub:'কুরআন ও হাদিস থেকে সঠিক দোয়া',
+    dLbl:'আপনার প্রয়োজন লিখুন:', dBtnT:'খুঁজুন',
+    dInpPh:'যেমন: পরীক্ষায় পাস করার দোয়া চাই...',
+    duaLoadText:'দোয়া খোঁজা হচ্ছে...',
+    dResP:'কুরআন ও হাদিস থেকে',
+    copyText:'কপি', shareText:'শেয়ার', newText:'নতুন',
+    bkTit:'ইসলামিক বই', bkSub:'AI কিউরেটেড লাইব্রেরি',
+    bkLoadText:'বই সংগ্রহ হচ্ছে...', moreBooksText:'আরো বই',
+    hdTit:'হাদিস', hdSub:'নবীজী (সা.) এর বাণী',
+    newHadithText:'নতুন হাদিস দেখুন', hdLoadText:'হাদিস লোড হচ্ছে...',
+    namazTitle:'নামাজ গাইড', namazSubTitle:'প্রতিটি নামাজের সম্পূর্ণ নিয়মকানুন ও দোয়া',
+    zikrTitle:'তাসবীহ কাউন্টার', resetText:'রিসেট',
+    profilePhotoText:'প্রোফাইল ছবি', signOutText:'সাইন আউট',
+    pmTitle:'📷 প্রোফাইল ছবি', choosePhotoText:'ছবি বেছে নিন',
+    pmHint:'JPG, PNG — সর্বোচ্চ 2MB', savePhotoText:'✅ সেভ করুন',
+    adminSubText:'OpenRouter API সেটিংস',
+    apiKeyLbl:'OpenRouter API Key', apiKeyHint:'🔗 openrouter.ai থেকে ফ্রি Key নিন',
+    modelLbl:'Model ID', modelHint:'পরামর্শ: google/gemini-flash-1.5',
+    cancelBtn:'বাতিল', saveBtn:'💾 সেভ করুন', apiActiveText:'API চালু আছে',
+    n:['হোম','দোয়া','বই','হাদিস','নামাজ'],
+    catNames:['রোগমুক্তি','রিজিক','পরীক্ষা','বিপদ','বিবাহ','শান্তি','সফর','ঘুম','সন্তান','তওবা'],
+    transliterationLbl:'উচ্চারণ', meaningLbl:'অর্থ', sourceLbl:'সূত্র',
+    whenLbl:'কখন পড়বেন', tipsLbl:'পরামর্শ', lessonLbl:'শিক্ষা',
+    topicLbl:'বিষয়', chapLbl:'অধ্যায়', contentLbl:'বিষয়বস্তু',
+    contentsLbl:'সূচিপত্র', prevChap:'← আগের', nextChap:'পরের →',
+    tryAgainText:'আবার চেষ্টা করুন', loadingText:'লোড হচ্ছে...',
+    chapLoadText:'অধ্যায় লোড হচ্ছে...',
+    goalText:'লক্ষ্য:', timesText:'বার',
+    congratsText:'মাশাআল্লাহ! {n} বার সম্পন্ন! 🎉',
+    copiedText:'✅ কপি হয়েছে!',
+    aiLang:'Bengali', feedLangStr:'বাংলায়'
+  },
+  en:{
+    langBtn:'বাং', tSub:'Islamic Guidance',
+    authTagline:'Your Islamic Guidance App',
+    tabLogin:'Login', tabReg:'Create Account',
+    lEmailLbl:'Email', lPassLbl:'Password',
+    rNameLbl:'Name', rEmailLbl:'Email', rPassLbl:'Password',
+    loginBtnText:'Login', regBtnText:'Create Account',
+    orText:'or', googleBtnText:'Continue with Google',
+    forgotPassText:'Forgot password?',
+    hTit:'Your Guidance Feed', hSub:'Knowledge, Inspiration & Guidance',
+    ftabs:['📰 All','✨ Lifestyle','📜 History','📖 Quran','🔬 Science','🕌 Prophet'],
+    moreFeedText:'Load More',
+    dTit:'Find Dua', dSub:'Authentic duas from Quran & Hadith',
+    dLbl:'Describe your need:', dBtnT:'Search',
+    dInpPh:'e.g. Dua for exam success...',
+    duaLoadText:'Searching for dua...',
+    dResP:'From Quran & Hadith',
+    copyText:'Copy', shareText:'Share', newText:'New',
+    bkTit:'Islamic Books', bkSub:'AI Curated Library',
+    bkLoadText:'Loading books...', moreBooksText:'More Books',
+    hdTit:'Hadith', hdSub:'Sayings of Prophet Muhammad ﷺ',
+    newHadithText:'Load New Hadith', hdLoadText:'Loading hadith...',
+    namazTitle:'Salah Guide', namazSubTitle:'Complete guide & duas for every prayer',
+    zikrTitle:'Tasbih Counter', resetText:'Reset',
+    profilePhotoText:'Profile Photo', signOutText:'Sign Out',
+    pmTitle:'📷 Profile Photo', choosePhotoText:'Choose Photo',
+    pmHint:'JPG, PNG — Max 2MB', savePhotoText:'✅ Save',
+    adminSubText:'OpenRouter API Settings',
+    apiKeyLbl:'OpenRouter API Key', apiKeyHint:'🔗 Get free key from openrouter.ai',
+    modelLbl:'Model ID', modelHint:'Recommended: google/gemini-flash-1.5',
+    cancelBtn:'Cancel', saveBtn:'💾 Save', apiActiveText:'API is active',
+    n:['Home','Dua','Books','Hadith','Salah'],
+    catNames:['Healing','Provision','Exams','Hardship','Marriage','Peace','Travel','Sleep','Children','Repentance'],
+    transliterationLbl:'Transliteration', meaningLbl:'Meaning', sourceLbl:'Source',
+    whenLbl:'When to read', tipsLbl:'Tips', lessonLbl:'Lesson',
+    topicLbl:'Topic', chapLbl:'Chapter', contentLbl:'Content',
+    contentsLbl:'Table of Contents', prevChap:'← Prev', nextChap:'Next →',
+    tryAgainText:'Try Again', loadingText:'Loading...',
+    chapLoadText:'Loading chapter...',
+    goalText:'Goal:', timesText:'times',
+    congratsText:'MashaAllah! {n} times completed! 🎉',
+    copiedText:'✅ Copied!',
+    aiLang:'English', feedLangStr:'in English'
+  }
+};
+function t(k){return (T[LANG]||T.bn)[k]||k;}
+
+function toggleLang(){
+  LANG=LANG==='bn'?'en':'bn';
+  localStorage.setItem('hidaya_lang',LANG);
+  applyLang();
+  if(hasAPI()){
+    g('feedBox').innerHTML='';feedPg=0;loadFeed();
+    booksLoaded=false;g('bGrid').innerHTML='';
+    hadithLoaded=false;g('hdBox').innerHTML='';
+    if(namazBuilt){namazBuilt=false;g('nGrid').innerHTML='';buildNamaz();}
+  }
+}
+
+function applyLang(){
+  var b=LANG==='bn';
+  g('HR').lang=LANG; document.body.className=b?'':'en';
+  var ids=['langBtn','tSub','authTagline','tabLogin','tabReg','lEmailLbl','lPassLbl','rNameLbl','rEmailLbl','rPassLbl','loginBtnText','regBtnText','orText','googleBtnText','forgotPassText','hTit','hSub','moreFeedText','dTit','dSub','dLbl','dBtnT','duaLoadText','dResP','copyText','shareText','newText','bkTit','bkSub','bkLoadText','moreBooksText','hdTit','hdSub','newHadithText','hdLoadText','namazTitle','namazSubTitle','zikrTitle','resetText','profilePhotoText','signOutText','pmTitle','choosePhotoText','pmHint','savePhotoText','adminSubText','apiKeyLbl','apiKeyHint','modelLbl','modelHint','cancelBtn','saveBtn','apiActiveText'];
+  ids.forEach(function(id){var el=g(id);if(el)el.textContent=t(id);});
+  g('dInp').placeholder=t('dInpPh');
+  var ft=t('ftabs');
+  document.querySelectorAll('.ftt').forEach(function(el,i){if(ft[i])el.textContent=ft[i];});
+  var cn=t('catNames');
+  document.querySelectorAll('.ctn').forEach(function(el,i){if(cn[i])el.textContent=cn[i];});
+  var nv=t('n');
+  for(var i=1;i<=5;i++){var e=g('n'+i);if(e)e.textContent=nv[i-1];}
+  showBanners();
+}
+
+/* ══════════════════════════════════
+   AI CALL
+══════════════════════════════════ */
+async function aiCall(sys,usr,tok){
+  var r=await fetch('https://openrouter.ai/api/v1/chat/completions',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','Authorization':'Bearer '+API.key,'HTTP-Referer':'https://hidaya-app.com','X-Title':'Hidaya'},
+    body:JSON.stringify({model:API.model,max_tokens:tok||1400,temperature:0.1,messages:[{role:'system',content:sys},{role:'user',content:usr}]})
+  });
+  var d=await r.json();
+  if(!r.ok)throw new Error((d&&d.error&&d.error.message)||'HTTP '+r.status);
+  if(d.error)throw new Error(d.error.message);
+  return d.choices[0].message.content;
+}
+function fixStr(s){
+  var r='',inS=false,i=0,c;
+  while(i<s.length){c=s[i];
+    if(c==='"'&&(i===0||s[i-1]!=='\\')){inS=!inS;r+=c;}
+    else if(inS){if(c==='\n')r+='\\n';else if(c==='\r')r+='\\r';else if(c==='\t')r+='\\t';else r+=c;}
+    else r+=c;i++;}return r;
+}
+function parseJ(txt){
+  txt=txt.replace(/```json/gi,'').replace(/```/g,'').trim();
+  txt=txt.replace(/[\u201C\u201D]/g,'"').replace(/[\u2018\u2019]/g,"'").replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g,'');
+  var sa=txt.indexOf('['),sb=txt.lastIndexOf(']'),oa=txt.indexOf('{'),ob=txt.lastIndexOf('}');
+  if(sa>=0&&sb>=0&&(oa<0||sa<oa)){try{return JSON.parse(fixStr(txt.substring(sa,sb+1)));}catch(e){}}
+  if(oa>=0&&ob>=0){try{return JSON.parse(fixStr(txt.substring(oa,ob+1)));}catch(e){}}
+  if(sa>=0&&sb>=0){try{return JSON.parse(fixStr(txt.substring(sa,sb+1)));}catch(e){}}
+  throw new Error('PARSE_FAIL');
+}
+function apiErr(e){
+  var m=(e.message||'').toLowerCase(),b=LANG==='bn';
+  if(m.indexOf('401')>=0||m.indexOf('api key')>=0)return b?'❌ API Key ভুল।':'❌ Invalid API Key.';
+  if(m.indexOf('404')>=0||m.indexOf('no endpoint')>=0)return b?'❌ Model ID ভুল।':'❌ Invalid Model ID.';
+  if(m.indexOf('fetch')>=0||m.indexOf('network')>=0)return b?'❌ ইন্টারনেট সমস্যা।':'❌ Network error.';
+  return '❌ '+(e.message||'Error');
+}
+
+/* ══════════════════════════════════
+   NAVIGATION
+══════════════════════════════════ */
+function nav(name,btn){
+  document.querySelectorAll('.pg').forEach(function(p){p.classList.remove('on');});
+  document.querySelectorAll('.nav-item').forEach(function(b){b.classList.remove('on');});
+  g('pg-'+name).classList.add('on');btn.classList.add('on');
+  g('uMenu').classList.remove('on');
+  if(name==='books'&&!booksLoaded&&hasAPI())loadBooks();
+  if(name==='hadith'&&!hadithLoaded&&hasAPI())genHadith();
+  if(name==='namaz')buildNamaz();
+}
+function initContent(){
+  showBanners();if(!hasAPI())return;
+  feedPg=0;g('feedBox').innerHTML='';g('moreBtn').style.display='none';
+  loadFeed();if(!booksLoaded)loadBooks();if(!hadithLoaded)genHadith();
+}
+
+/* ══════════════════════════════════
+   HOME FEED
+══════════════════════════════════ */
+var catMap={
+  'all':'Islamic lifestyle, Quran wisdom, history, stories of prophets and companions',
+  'life':'Living an Islamic life, good Muslim habits, Islamic values in daily life',
+  'history':'Islamic history, companions of the Prophet, Islamic civilization and achievements',
+  'quran':'Quran verses with tafseer, miracles of the Quran, wisdom from Quran',
+  'science':'Islam and science, scientific facts mentioned in Quran',
+  'prophet':'Life of Prophet Muhammad ﷺ, sunnah practices, his noble character'
+};
+function switchFeed(cat,btn){
+  feedCat=cat;feedPg=0;
+  document.querySelectorAll('.ftab').forEach(function(b){b.classList.remove('on');});btn.classList.add('on');
+  g('feedBox').innerHTML='';g('moreBtn').style.display='none';loadFeed();
+}
+function moreFeed(){feedPg++;loadFeed();}
+async function loadFeed(){
+  var fb=g('feedBox');
+  if(!hasAPI()){showBanners();return;}
+  g('homeSetup').style.display='none';
+  var lh='<div class="loading-wrap"><div class="spin"></div><p class="load-text">'+t('loadingText')+'</p></div>';
+  if(feedPg===0)fb.innerHTML=lh;else fb.innerHTML+='<div id="pLoad">'+lh+'</div>';
+  var lang=t('aiLang'),inlang=t('feedLangStr');
+  var sys='Output ONLY a raw JSON array. No markdown. Single-line strings only. No newlines inside strings.';
+  var usr='Create 4 Islamic social media posts about: '+catMap[feedCat]+'. Write ALL text '+inlang+'. Output ONLY JSON array. Schema:[{"badge":"string","title":"string","body":"string","arabic":"arabic text or empty","source":"string"}]';
+  try{
+    var txt=await aiCall(sys,usr,1800);var posts=parseJ(txt);if(!Array.isArray(posts))posts=[posts];
+    var pl=g('pLoad');if(pl)pl.remove();if(feedPg===0)fb.innerHTML='';
+    posts.forEach(function(p,i){
+      var ar=p.arabic?'<div class="p-arabic">'+esc(p.arabic)+'</div>':'';
+      fb.innerHTML+='<div class="pcard" style="animation-delay:'+(i*.07)+'s">'+
+        '<div class="p-badge">'+esc(p.badge)+'</div>'+
+        '<div class="p-title">'+esc(p.title)+'</div>'+
+        '<div class="p-body">'+esc(p.body)+'</div>'+ar+
+        '<div class="p-footer"><span class="p-src">📚 '+esc(p.source)+'</span>'+
+        '<button class="p-share-btn" onclick="shrPost(this)">📤</button></div></div>';
+    });
+    g('moreBtn').style.display='block';
+  }catch(e){
+    var pl2=g('pLoad');if(pl2)pl2.remove();
+    if(feedPg===0)fb.innerHTML='<div class="error-box">'+apiErr(e)+'</div>';
+  }
+}
+function shrPost(btn){
+  var c=btn.closest('.pcard'),ti=c.querySelector('.p-title').textContent,bo=c.querySelector('.p-body').textContent;
+  if(navigator.share)navigator.share({title:ti,text:bo});
+  else navigator.clipboard.writeText(ti+'\n\n'+bo).then(function(){btn.textContent='✅';setTimeout(function(){btn.textContent='📤';},1500);});
+}
+
+/* ══════════════════════════════════
+   DUA
+══════════════════════════════════ */
+function setCat(btn,catBn,catEn){
+  g('dInp').value=LANG==='bn'?catBn:catEn;
+  document.querySelectorAll('.cpill').forEach(function(b){b.classList.remove('on');});btn.classList.add('on');
+}
+async function findDua(){
+  var inp=g('dInp').value.trim();
+  if(!inp){g('dInp').focus();return;}
+  if(!hasAPI()){showBanners();return;}
+  g('duaSetup').style.display='none';
+  g('dBtn').disabled=true;g('dLoad').style.display='block';
+  g('dRes').classList.remove('on');g('dErr').style.display='none';
+  var lang=t('aiLang');
+  var sys='Output ONLY a raw JSON object. No markdown. Single-line strings.';
+  var usr='Find an Islamic dua for: "'+inp+'". Write ALL text in '+lang+'. Output ONLY JSON. Schema:{"title":"string","arabic":"arabic","transliteration":"string","meaning":"string","source":"string","when_to_read":"string","tips":["string","string","string"]}';
+  try{
+    var txt=await aiCall(sys,usr,1200);var d=parseJ(txt);
+    lastDua=(d.title||'')+'\n\n'+(d.arabic||'')+'\n\n'+t('transliterationLbl')+': '+(d.transliteration||'')+'\n\n'+t('meaningLbl')+': '+(d.meaning||'')+'\n\n'+t('sourceLbl')+': '+(d.source||'');
+    g('dResT').textContent=d.title||'Dua';
+    var tips=d.tips&&d.tips.length?'<div class="tips-box"><h4>'+t('tipsLbl')+'</h4><ul>'+d.tips.map(function(ti){return '<li>'+esc(ti)+'</li>';}).join('')+'</ul></div>':'';
+    g('dBody').innerHTML=
+      '<div class="arabic-card"><p class="arabic-big">'+esc(d.arabic||'')+'</p></div>'+
+      '<div class="info-row"><h4>'+t('transliterationLbl')+'</h4><p>'+esc(d.transliteration||'')+'</p></div>'+
+      '<div class="info-row"><h4>'+t('meaningLbl')+'</h4><p>'+esc(d.meaning||'')+'</p></div>'+
+      '<div class="info-row"><h4>'+t('sourceLbl')+'</h4><p>'+esc(d.source||'')+'</p></div>'+
+      '<div class="info-row"><h4>'+t('whenLbl')+'</h4><p>'+esc(d.when_to_read||'')+'</p></div>'+tips;
+    g('dRes').classList.add('on');
+    g('dRes').scrollIntoView({behavior:'smooth',block:'nearest'});
+  }catch(e){g('dErr').textContent=apiErr(e);g('dErr').style.display='block';}
+  g('dLoad').style.display='none';g('dBtn').disabled=false;
+}
+function cpDua(){
+  navigator.clipboard.writeText(lastDua).then(function(){
+    var b=g('dCpBtn');b.classList.add('copied');b.textContent=t('copiedText');
+    setTimeout(function(){b.classList.remove('copied');b.innerHTML='📋 <span id="copyText">'+t('copyText')+'</span>';},2000);
+  });
+}
+function shrDua(){if(navigator.share)navigator.share({title:'Dua — Hidaya',text:lastDua});else cpDua();}
+function newDua(){g('dRes').classList.remove('on');g('dErr').style.display='none';g('dInp').value='';document.querySelectorAll('.cpill').forEach(function(b){b.classList.remove('on');});g('dInp').focus();}
+g('dInp').addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();findDua();}});
+
+/* ══════════════════════════════════
+   BOOKS + EBOOK READER
+══════════════════════════════════ */
+async function loadBooks(){
+  if(!hasAPI()){showBanners();return;}
+  g('booksSetup').style.display='none';booksLoaded=true;
+  g('bkLoad').style.display='block';g('bGrid').innerHTML='';g('bkMore').style.display='none';
+  var lang=t('aiLang');
+  var sys='Output ONLY a raw JSON array. No markdown. Single-line strings.';
+  var usr='List 8 important Islamic books covering history, iman, Muslim life, Prophet, Quran, hadith. All descriptions in '+lang+'. Output ONLY JSON. Schema:[{"emoji":"string","title":"string","author":"string","category":"string","description":"string","topics":["string","string","string"],"isNew":false}]';
+  try{
+    var txt=await aiCall(sys,usr,2000);var books=parseJ(txt);if(!Array.isArray(books))books=[books];
+    allBooks=books;renderBooks(books);g('bkMore').style.display='block';
+  }catch(e){g('bGrid').innerHTML='<div class="error-box" style="grid-column:1/-1">'+apiErr(e)+'</div>';}
+  g('bkLoad').style.display='none';
+}
+async function moreBooks(){
+  if(!hasAPI())return;g('bkMore').disabled=true;
+  var lang=t('aiLang');
+  var sys='Output ONLY a raw JSON array. No markdown.';
+  var usr='List 6 more Islamic books about fiqh, women in Islam, prophets stories, parenting, Islamic psychology. Descriptions in '+lang+'. Output ONLY JSON. Schema:[{"emoji":"string","title":"string","author":"string","category":"string","description":"string","topics":["string"],"isNew":true}]';
+  try{var txt=await aiCall(sys,usr,1600);var nb=parseJ(txt);if(!Array.isArray(nb))nb=[nb];allBooks=allBooks.concat(nb);renderBooks(allBooks);}catch(e){}
+  g('bkMore').disabled=false;g('bkMore').querySelector('span').textContent=t('moreBooksText');
+}
+function renderBooks(books){
+  var gr=g('bGrid');gr.innerHTML='';
+  books.forEach(function(b,i){
+    var prog=getBookProgress(i);
+    var progBar=prog>0?'<div class="book-progress-bar" style="width:'+Math.min(prog*100/((b.topics||[]).length+1),100)+'%"></div>':'';
+    gr.innerHTML+='<div class="book-card" onclick="openEbook('+i+')" style="animation:fadeUp .3s ease '+(i*.05)+'s both">'+
+      (b.isNew?'<span class="book-new-tag">NEW</span>':'')+
+      '<span class="book-emoji">'+esc(b.emoji||'📖')+'</span>'+
+      '<div class="book-title">'+esc(b.title)+'</div>'+
+      '<div class="book-author">'+esc(b.author)+'</div>'+
+      '<span class="book-badge">'+esc(b.category)+'</span>'+
+      progBar+'</div>';
+  });
+}
+
+// Book Progress
+function getBookProgress(bookIdx){
+  var b=allBooks[bookIdx];if(!b)return 0;
+  var key='hdy_bprog_'+btoa(encodeURIComponent(b.title)).substring(0,20);
+  return parseInt(localStorage.getItem(key)||'0',10);
+}
+function saveBookProgress(bookIdx,chapIdx){
+  var b=allBooks[bookIdx];if(!b)return;
+  var key='hdy_bprog_'+btoa(encodeURIComponent(b.title)).substring(0,20);
+  localStorage.setItem(key,chapIdx.toString());
+}
+
+// Ebook reader
+function openEbook(i){
+  ebBook=allBooks[i];ebBookIdx=i;if(!ebBook)return;
+  ebChapters=[];
+  g('ebTitle').textContent=ebBook.title;
+  g('ebAuthorTop').textContent=ebBook.author;
+  applyEbClass();
+  g('ebScreen').classList.add('on');
+  renderEbookHome();
+}
+function closeEbook(){g('ebScreen').classList.remove('on');renderBooks(allBooks);}
+function ebFont(){ebFontIdx=(ebFontIdx+1)%3;applyEbClass();}
+function ebTheme(){ebThemeIdx=(ebThemeIdx+1)%3;applyEbClass();}
+function applyEbClass(){
+  var f=['eb-font-sm','','eb-font-lg'][ebFontIdx];
+  var th=['','eb-sepia','eb-night'][ebThemeIdx];
+  g('ebScreen').className='ebook-screen on '+f+' '+th;
+}
+function renderEbookHome(){
+  var b=ebBook;
+  var chaps=b.topics&&b.topics.length?b.topics.slice():(LANG==='bn'?['ভূমিকা','মূল বিষয়','উপসংহার']:['Introduction','Main Content','Conclusion']);
+  var extra=LANG==='bn'?['লেখক পরিচিতি']:['About the Author'];
+  ebChapters=chaps.concat(extra);
+  var lastChap=getBookProgress(ebBookIdx);
+  var html='<div class="eb-cover-section">'+
+    '<span class="eb-cover-emoji">'+esc(b.emoji||'📖')+'</span>'+
+    '<div class="eb-book-title">'+esc(b.title)+'</div>'+
+    '<div class="eb-book-author">✍️ '+esc(b.author)+'</div>'+
+    '<div class="eb-book-desc">'+esc(b.description)+'</div></div>'+
+    '<div class="eb-toc-section">'+
+    '<div class="eb-toc-title">📋 '+t('contentsLbl')+'</div>';
+  ebChapters.forEach(function(ch,i){
+    var isReading=i===lastChap&&lastChap>0;
+    html+='<div class="toc-item'+(isReading?' reading':'')+'" onclick="loadChap('+i+')">'+
+      '<div class="toc-num">'+(i+1)+'</div>'+
+      '<div class="toc-lbl">'+esc(ch)+'</div>'+
+      (isReading?'<div class="toc-progress">▶ '+t('contentsLbl')+'</div>':'')+
+    '</div>';
+  });
+  if(lastChap>0)html+='<button class="more-btn" style="margin-top:8px" onclick="loadChap('+lastChap+')">▶ '+(LANG==='bn'?'যেখানে ছিলেন সেখান থেকে পড়ুন':'Continue Reading — Chapter '+(lastChap+1))+'</button>';
+  html+='</div>';
+  g('ebBody').innerHTML=html;g('ebBody').scrollTop=0;
+}
+
+function chapCacheKey(bookTitle,chapIdx,lang){
+  return 'hdy_chap_'+lang+'_'+btoa(encodeURIComponent(bookTitle)).substring(0,16)+'_'+chapIdx;
+}
+async function loadChap(idx){
+  saveBookProgress(ebBookIdx,idx);
+  g('ebBody').innerHTML='<div class="ch-loading"><div class="spin" style="margin:0 auto 14px"></div>'+t('chapLoadText')+'</div>';
+  if(!hasAPI()){g('ebBody').innerHTML='<div style="padding:20px"><div class="error-box">API Key required</div></div>';return;}
+  var cacheKey=chapCacheKey(ebBook.title,idx,LANG);
+  var cached=null;
+  try{var cv=localStorage.getItem(cacheKey);if(cv)cached=JSON.parse(cv);}catch(e){}
+  var data=null;
+  if(cached){data=cached;}
+  else{
+    var lang=t('aiLang');
+    var sys='You are an Islamic scholar. Write detailed content. Output ONLY the JSON object. No markdown. Single-line string values.';
+    var usr='Write a comprehensive chapter titled "'+ebChapters[idx]+'" for the Islamic book "'+ebBook.title+'" by '+ebBook.author+'. Write in '+lang+'. 500-700 words. Include Arabic quotes with transliteration and meaning. Output ONLY JSON: {"chapterTitle":"string","content":[{"type":"paragraph","text":"string"},{"type":"arabic","text":"arabic text"},{"type":"transliteration","text":"string"},{"type":"meaning","text":"string"},{"type":"hadith","text":"string"}]}';
+    try{var txt=await aiCall(sys,usr,2500);data=parseJ(txt);}
+    catch(e){g('ebBody').innerHTML='<div style="padding:20px"><div class="error-box">'+apiErr(e)+'</div><button class="more-btn" onclick="loadChap('+idx+')">'+t('tryAgainText')+'</button></div>';return;}
+    try{localStorage.setItem(cacheKey,JSON.stringify(data));}catch(e){}
+  }
+  renderChapter(data,idx);
+}
+function renderChapter(data,idx){
+  var html='<div class="chapter-view">'+
+    '<div class="chapter-num">'+t('chapLbl')+' '+(idx+1)+'</div>'+
+    '<div class="chapter-title-big">'+esc(data.chapterTitle||ebChapters[idx])+'</div>'+
+    '<div class="chapter-body">';
+  (data.content||[]).forEach(function(bl){
+    if(bl.type==='paragraph')html+='<p>'+esc(bl.text)+'</p>';
+    else if(bl.type==='arabic')html+='<div class="chapter-arabic-quote">'+bl.text+'</div>';
+    else if(bl.type==='transliteration')html+='<div class="chapter-transliteration">'+esc(bl.text)+'</div>';
+    else if(bl.type==='meaning')html+='<div class="chapter-meaning">'+esc(bl.text)+'</div>';
+    else if(bl.type==='hadith')html+='<div class="chapter-hadith">'+esc(bl.text)+'</div>';
+  });
+  html+='</div><div class="chapter-nav">';
+  if(idx>0)html+='<button class="ch-nav-btn" onclick="loadChap('+(idx-1)+')">'+t('prevChap')+'</button>';
+  else html+='<div style="flex:1"></div>';
+  html+='<button class="ch-nav-btn primary" onclick="renderEbookHome()">📋</button>';
+  if(idx<ebChapters.length-1)html+='<button class="ch-nav-btn" onclick="loadChap('+(idx+1)+')">'+t('nextChap')+'</button>';
+  else html+='<div style="flex:1"></div>';
+  html+='</div></div>';
+  g('ebBody').innerHTML=html;g('ebBody').scrollTop=0;
+}
+
+/* ══════════════════════════════════
+   HADITH
+══════════════════════════════════ */
+var hTopics=['good deeds and worship','family and relationships','honesty and trust','rights of neighbors','seeking knowledge','patience and gratitude','charity and generosity','social conduct','repentance and forgiveness','fasting and prayer'];
+async function genHadith(){
+  if(!hasAPI()){showBanners();return;}
+  g('hadithSetup').style.display='none';hadithLoaded=true;
+  g('hdBtn').disabled=true;g('hdLoad').style.display='block';g('hdErr').style.display='none';
+  var topic=hTopics[Math.floor(Math.random()*hTopics.length)];
+  var lang=t('aiLang');
+  var sys='Output ONLY a raw JSON object. No markdown. Single-line strings.';
+  var usr='Share 2 authentic hadiths about: '+topic+'. All translation and lesson in '+lang+'. Output ONLY JSON. Schema:{"topic":"string","hadiths":[{"arabic":"string","text":"string","source":"string","lesson":"string"},{"arabic":"string","text":"string","source":"string","lesson":"string"}]}';
+  try{
+    var txt=await aiCall(sys,usr,1600);var data=parseJ(txt);
+    var hb=g('hdBox');
+    hb.innerHTML='<div style="text-align:center;margin-bottom:12px;color:var(--gold2);font-size:12px;opacity:.7">📌 '+t('topicLbl')+': '+esc(data.topic||topic)+'</div>';
+    (data.hadiths||(Array.isArray(data)?data:[data])).forEach(function(h){
+      hb.innerHTML+='<div class="hadith-card">'+
+        '<div class="hadith-arabic">'+esc(h.arabic||'')+'</div>'+
+        '<div class="hadith-text">'+esc(h.text||'')+'</div>'+
+        '<div class="hadith-source">📖 '+esc(h.source||'')+'</div>'+
+        '<div class="hadith-lesson"><strong>✨ '+t('lessonLbl')+':</strong> '+esc(h.lesson||'')+'</div></div>';
+    });
+  }catch(e){g('hdErr').textContent=apiErr(e);g('hdErr').style.display='block';}
+  g('hdLoad').style.display='none';g('hdBtn').disabled=false;
+}
+
+/* ══════════════════════════════════
+   NAMAZ — Full Data
+══════════════════════════════════ */
+var NMD=[
+  {ico:'🌅',bn:{n:'ফজর',r:'২ সুন্নত + ২ ফরজ',t:'ভোরের আলো ফোটার পর'},en:{n:'Fajr',r:'2 Sunnah + 2 Fard',t:'After dawn breaks'},
+   secs:[
+    {ico:'⭐',bt:'ফজরের ফজিলত',et:'Virtues of Fajr',
+     steps:[{bt:'বিশেষ মর্যাদা',et:'Special Honor',
+      ar:'وَقُرْآنَ الْفَجْرِ إِنَّ قُرْآنَ الْفَجْرِ كَانَ مَشْهُودًا',
+      tr:'Wa quraanal fajr, inna quraanal fajri kaana mashhudaa',
+      mn_bn:'ফজরের কুরআন পাঠে ফেরেশতারা উপস্থিত থাকেন। (সূরা ইসরা: ৭৮)',
+      mn_en:'The angels witness the Fajr Quran recitation. (Quran 17:78)',
+      tip_bn:'যে ব্যক্তি ফজর ও এশার নামাজ জামাতে পড়ে সে যেন পুরো রাত ইবাদত করল। (মুসলিম)',
+      tip_en:'Whoever prays Fajr and Isha in congregation is as if they prayed the whole night. (Muslim)'}]},
+    {ico:'🕐',bt:'ফজরের সময়',et:'Fajr Time',
+     steps:[{bt:'সময়কাল',et:'Duration',ar:'',tr:'',
+      mn_bn:'সুবহে সাদিক থেকে শুরু হয়ে সূর্যোদয়ের আগ পর্যন্ত।',mn_en:'From true dawn until just before sunrise.',
+      tip_bn:'সূর্য উঠলে ফজরের ওয়াক্ত শেষ হয়ে যায়।',tip_en:'Fajr time ends when the sun rises.'}]},
+    {ico:'🤲',bt:'নামাজের ধাপ (সম্পূর্ণ)',et:'Step-by-Step Guide',
+     steps:[
+      {bt:'নিয়ত',et:'Intention (Niyyah)',ar:'',tr:'',
+       mn_bn:'মনে মনে নিয়ত করুন: ফজরের ২ রাকাত ফরজ নামাজ আদায় করছি।',mn_en:'Make intention in your heart: I am praying 2 fard rakats of Fajr.',
+       tip_bn:'নিয়ত মনে মনেই যথেষ্ট, মুখে বলা জরুরি নয়।',tip_en:'The intention in the heart is sufficient.'},
+      {bt:'তাকবিরে তাহরিমা',et:'Opening Takbir',
+       ar:'اَللّٰهُ اَكْبَرُ',tr:'Allahu Akbar',
+       mn_bn:'আল্লাহ সবচেয়ে বড়',mn_en:'Allah is the Greatest',
+       tip_bn:'দুই হাত কানের লতি পর্যন্ত উঠিয়ে বলুন।',tip_en:'Raise both hands to the earlobes while saying this.'},
+      {bt:'ছানা পড়ুন',et:'Thana (Opening Supplication)',
+       ar:'سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ وَتَبَارَكَ اسْمُكَ وَتَعَالَى جَدُّكَ وَلَا إِلَهَ غَيْرُكَ',
+       tr:"Subhanakallahumma wa bihamdika wa tabarakasmuka wa ta'ala jadduka wa la ilaha ghairuk",
+       mn_bn:'হে আল্লাহ! তোমার পবিত্রতা বর্ণনা করছি তোমার প্রশংসার সাথে।',mn_en:'O Allah! Glory be to You and praise. Blessed is Your name, exalted is Your majesty.',
+       tip_bn:'শুধু প্রথম রাকাতে পড়তে হয়।',tip_en:'Recite only in the first rakat.'},
+      {bt:'সূরা ফাতিহা',et:'Surah Al-Fatiha',
+       ar:'بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيمِ ۝ اَلْحَمْدُ لِلّٰهِ رَبِّ الْعٰلَمِيْنَ ۝ الرَّحْمٰنِ الرَّحِيمِ ۝ مٰلِكِ يَوْمِ الدِّيْنِ ۝ اِيَّاكَ نَعْبُدُ وَاِيَّاكَ نَسْتَعِيْنُ ۝ اِهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ ۝ صِرَاطَ الَّذِيْنَ اَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّاۤلِّيْنَ',
+       tr:'Bismillahir Rahmanir Rahim. Alhamdu lillahi Rabbil aalamin. Arrahmanir Rahim. Maliki yawmiddin. Iyyaka nabudu wa iyyaka nastain. Ihdinaas siratal mustaqim. Siratal ladhina anamta alaihim ghairil maghdubi alaihim wa lad daallin.',
+       mn_bn:'সমস্ত প্রশংসা আল্লাহর জন্য, সারা জগতের পালনকর্তা।',mn_en:'All praise is for Allah, Lord of all worlds, the Most Gracious, the Most Merciful.',
+       tip_bn:'প্রতিটি রাকাতে সূরা ফাতিহা পড়া ফরজ।',tip_en:'Reciting Al-Fatiha is obligatory in every rakat.'},
+      {bt:'অতিরিক্ত সূরা',et:'Additional Surah',
+       ar:'قُلْ هُوَ اللّٰهُ أَحَدٌ ۝ اَللّٰهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُوْلَدْ ۝ وَلَمْ يَكُنْ لَّهُ كُفُوًا أَحَدٌ',
+       tr:'Qul huwallahu Ahad. Allahus Samad. Lam yalid wa lam yulad. Wa lam yakul lahu kufuwan Ahad.',
+       mn_bn:'বলুন: তিনিই আল্লাহ, একক। আল্লাহ হলেন অমুখাপেক্ষী।',mn_en:'Say: He is Allah, the One. Allah, the Eternal Refuge.',
+       tip_bn:'ফজরে সূরা কাফিরুন + ইখলাস পড়া সুন্নত।',tip_en:'It is sunnah to recite Surah Al-Kafirun and Al-Ikhlas in Fajr.'},
+      {bt:'রুকু',et:'Ruku (Bowing)',
+       ar:'سُبْحَانَ رَبِّيَ الْعَظِيمِ',tr:'Subhana Rabbiyal Azim',
+       mn_bn:'আমার মহান রব পবিত্র',mn_en:'Glory be to my Lord, the Most Great',
+       tip_bn:'ন্যূনতম ৩ বার পড়ুন। পিঠ সমান রাখুন।',tip_en:'Recite at least 3 times. Keep your back level.'},
+      {bt:'সিজদা',et:'Sujud (Prostration)',
+       ar:'سُبْحَانَ رَبِّيَ الْأَعْلَى',tr:'Subhana Rabbiyal Ala',
+       mn_bn:'আমার সর্বোচ্চ রব পবিত্র',mn_en:'Glory be to my Lord, the Most High',
+       tip_bn:'ন্যূনতম ৩ বার পড়ুন। ৭টি অঙ্গ মাটিতে রাখুন।',tip_en:'Recite at least 3 times. Seven body parts must touch the ground.'},
+      {bt:'তাশাহহুদ',et:'Tashahhud',
+       ar:'اَلتَّحِيَّاتُ لِلّٰهِ وَالصَّلَوَاتُ وَالطَّيِّبَاتُ ۝ اَلسَّلَامُ عَلَيْكَ اَيُّهَا النَّبِيُّ وَرَحْمَةُ اللّٰهِ وَبَرَكَاتُهُ ۝ اَلسَّلَامُ عَلَيْنَا وَعَلَى عِبَادِ اللّٰهِ الصَّالِحِيْنَ ۝ اَشْهَدُ اَنْ لَّا اِلٰهَ اِلَّا اللّٰهُ وَاَشْهَدُ اَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُوْلُهُ',
+       tr:'Attahiyyatu lillahi was salawatu wat tayyibat. Assalamu alaika ayyuhan Nabiyyu wa rahmatullahi wa barakatuh. Assalamu alaina wa ala ibadillahis salihin. Ashhadu an la ilaha illallah wa ashhadu anna Muhammadan abduhu wa rasuluh.',
+       mn_bn:'সব সম্মান, নামাজ ও পবিত্র কাজ আল্লাহর জন্য। হে নবী! আপনার উপর সালাম বর্ষিত হোক।',mn_en:'All greetings, prayers and pure words are for Allah. Peace be upon you, O Prophet, and the mercy of Allah.',
+       tip_bn:'শেষ বৈঠকে পড়তে হয়।',tip_en:'Recite in the final sitting position.'},
+      {bt:'দরূদ শরীফ',et:'Durood Ibrahim',
+       ar:'اَللّٰهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ كَمَا صَلَّيْتَ عَلَى اِبْرَاهِيمَ وَعَلَى آلِ اِبْرَاهِيمَ اِنَّكَ حَمِيدٌ مَجِيدٌ',
+       tr:'Allahumma salli ala Muhammadin wa ala ali Muhammadin kama sallaita ala Ibrahima wa ala ali Ibrahima innaka Hamidum Majid.',
+       mn_bn:'হে আল্লাহ! মুহাম্মদ ও তার পরিবারের উপর রহমত বর্ষণ করুন।',mn_en:'O Allah! Send blessings upon Muhammad and the family of Muhammad, as You sent blessings upon Ibrahim.',
+       tip_bn:'তাশাহহুদের পর পড়তে হয়।',tip_en:'Recite after Tashahhud.'},
+      {bt:'সালাম ফেরানো',et:'Tasleem (Salam)',
+       ar:'اَلسَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللّٰهِ',tr:'Assalamu alaikum wa rahmatullah',
+       mn_bn:'তোমাদের উপর শান্তি ও আল্লাহর রহমত',mn_en:'Peace be upon you and the mercy of Allah',
+       tip_bn:'প্রথমে ডানে, তারপর বামে সালাম ফেরান।',tip_en:'First turn right, then left while saying this.'}
+     ]}
+   ]},
+  {ico:'☀️',bn:{n:'যোহর',r:'৪ সুন্নত + ৪ ফরজ + ২ সুন্নত',t:'দুপুরে সূর্য ঢলার পর'},en:{n:'Dhuhr',r:'4 Sunnah + 4 Fard + 2 Sunnah',t:'After midday'},
+   secs:[
+    {ico:'🕐',bt:'যোহরের সময়',et:'Dhuhr Time',steps:[{bt:'সময়',et:'Time',ar:'',tr:'',mn_bn:'সূর্য মাথার উপর থেকে পশ্চিমে হেলে পড়ার পর থেকে আসরের আগ পর্যন্ত।',mn_en:'From when the sun declines from its zenith until before Asr time.',tip_bn:'দুপুর ১২টার কিছু পরে শুরু হয়।',tip_en:'Begins shortly after noon.'}]},
+    {ico:'🤲',bt:'৪ রাকাত সুন্নত (আগে)',et:'4 Sunnah Before Fard',steps:[{bt:'৪ রাকাত',et:'4 Rakats',ar:'',tr:'',mn_bn:'ফরজের আগে ৪ রাকাত সুন্নত পড়ুন — ফজরের মতো নিয়মে।',mn_en:'Pray 4 sunnah rakats before fard — same method as Fajr.',tip_bn:'এই সুন্নত পড়া মুস্তাহাব।',tip_en:'These sunnah prayers are highly recommended.'}]},
+    {ico:'🕌',bt:'৪ রাকাত ফরজ (নীরবে)',et:'4 Fard Rakats (Silent)',steps:[
+      {bt:'প্রথম ও ২য় রাকাত',et:'1st & 2nd Rakat',ar:'',tr:'',mn_bn:'সূরা ফাতিহা + যেকোনো সূরা পড়ুন, নীরবে।',mn_en:'Recite Al-Fatiha + any surah, silently.',tip_bn:'যোহর ও আসর নীরবে পড়া হয়।',tip_en:'Dhuhr and Asr are prayed silently.'},
+      {bt:'৩য় ও ৪র্থ রাকাত',et:'3rd & 4th Rakat',ar:'',tr:'',mn_bn:'শুধু সূরা ফাতিহা পড়ুন।',mn_en:'Recite only Al-Fatiha.',tip_bn:'',tip_en:''},
+      {bt:'সালাম',et:'Salam',ar:'اَلسَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللّٰهِ',tr:'Assalamu alaikum wa rahmatullah',mn_bn:'',mn_en:'',tip_bn:'',tip_en:''}
+    ]}
+   ]},
+  {ico:'🌤️',bn:{n:'আসর',r:'৪ সুন্নত + ৪ ফরজ',t:'বিকেলে'},en:{n:'Asr',r:'4 Sunnah + 4 Fard',t:'Afternoon'},
+   secs:[
+    {ico:'⚠️',bt:'আসরের গুরুত্বপূর্ণ সতর্কতা',et:'Important Warning',steps:[{bt:'কখনো ছাড়বেন না',et:'Never Miss Asr',ar:'مَنْ فَاتَتْهُ صَلَاةُ الْعَصْرِ فَكَأَنَّمَا وُتِرَ أَهْلَهُ وَمَالَهُ',tr:'Man faatathu salatul asri fakaannama wutira ahlahu wa malahu',mn_bn:'যার আসরের নামাজ ছুটে গেল সে যেন তার পরিবার ও সম্পদ হারিয়ে ফেলল। (বুখারি)',mn_en:'Whoever misses the Asr prayer is as though he has lost his family and wealth. (Bukhari)',tip_bn:'আসর কখনো ছাড়বেন না।',tip_en:'Never miss the Asr prayer.'}]},
+    {ico:'🤲',bt:'৪ রাকাত ফরজ',et:'4 Fard Rakats',steps:[
+      {bt:'যোহরের মতো পড়ুন',et:'Same as Dhuhr',ar:'',tr:'',mn_bn:'যোহরের মতো ৪ রাকাত নীরবে পড়ুন।',mn_en:'Pray 4 rakats silently, same method as Dhuhr.',tip_bn:'',tip_en:''},
+      {bt:'সালাম',et:'Salam',ar:'اَلسَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللّٰهِ',tr:'Assalamu alaikum wa rahmatullah',mn_bn:'',mn_en:'',tip_bn:'',tip_en:''}
+    ]}
+   ]},
+  {ico:'🌇',bn:{n:'মাগরিব',r:'৩ ফরজ + ২ সুন্নত',t:'সূর্যাস্তের পরপরই'},en:{n:'Maghrib',r:'3 Fard + 2 Sunnah',t:'Just after sunset'},
+   secs:[
+    {ico:'⚡',bt:'মাগরিব দ্রুত পড়ুন',et:'Pray Promptly',steps:[{bt:'সময় সংক্ষিপ্ত',et:'Short Time Window',ar:'',tr:'',mn_bn:'সূর্যাস্তের পরপরই পড়ুন। মাগরিবের সময় সবচেয়ে কম।',mn_en:'Pray as soon as the sun sets. Maghrib has the shortest time window.',tip_bn:'দেরি না করে তাড়াতাড়ি পড়ুন।',tip_en:'Pray without delay.'}]},
+    {ico:'🤲',bt:'৩ রাকাত ফরজ (সরবে)',et:'3 Fard Rakats (Aloud)',steps:[
+      {bt:'প্রথম ও ২য় রাকাত (সরবে)',et:'1st & 2nd Rakat (Aloud)',ar:'',tr:'',mn_bn:'সূরা ফাতিহা + সূরা মিলিয়ে সরবে পড়ুন।',mn_en:'Recite Al-Fatiha + any surah aloud.',tip_bn:'মাগরিব ও এশা সরবে পড়া হয়।',tip_en:'Maghrib and Isha are prayed aloud.'},
+      {bt:'৩য় রাকাত (নীরবে)',et:'3rd Rakat (Silent)',ar:'',tr:'',mn_bn:'শুধু সূরা ফাতিহা, নীরবে পড়ুন।',mn_en:'Recite only Al-Fatiha silently.',tip_bn:'',tip_en:''},
+      {bt:'সালাম',et:'Salam',ar:'اَلسَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللّٰهِ',tr:'Assalamu alaikum wa rahmatullah',mn_bn:'',mn_en:'',tip_bn:'',tip_en:''}
+    ]}
+   ]},
+  {ico:'🌙',bn:{n:'এশা',r:'৪ সুন্নত + ৪ ফরজ + ২ সুন্নত + ৩ বিতর',t:'রাতে'},en:{n:'Isha',r:'4+4+2 Sunnah + 3 Witr',t:'Night'},
+   secs:[
+    {ico:'⭐',bt:'এশার ফজিলত',et:'Virtues of Isha',steps:[{bt:'জামাতে এশার সওয়াব',et:'Reward of Isha in Congregation',ar:'مَنْ صَلَّى الْعِشَاءَ فِي جَمَاعَةٍ فَكَأَنَّمَا قَامَ نِصْفَ اللَّيْلِ',tr:'Man sallal isha fi jamaatin fakaannama qama nisfall lail',mn_bn:'যে ব্যক্তি জামাতে এশার নামাজ পড়ে সে যেন অর্ধেক রাত দাঁড়িয়ে ইবাদত করল। (মুসলিম)',mn_en:'Whoever prays Isha in congregation is as if he stood in prayer for half the night. (Muslim)',tip_bn:'জামাতে পড়ার চেষ্টা করুন।',tip_en:'Try to pray in congregation.'}]},
+    {ico:'🤲',bt:'৪ রাকাত ফরজ (সরবে)',et:'4 Fard Rakats (Aloud)',steps:[
+      {bt:'প্রথম ও ২য় রাকাত সরবে',et:'1st & 2nd Aloud',ar:'',tr:'',mn_bn:'সূরা ফাতিহা + সূরা মিলিয়ে সরবে পড়ুন।',mn_en:'Recite Al-Fatiha + surah aloud.',tip_bn:'',tip_en:''},
+      {bt:'৩য় ও ৪র্থ রাকাত নীরবে',et:'3rd & 4th Silent',ar:'',tr:'',mn_bn:'শুধু ফাতিহা নীরবে।',mn_en:'Only Al-Fatiha, silently.',tip_bn:'',tip_en:''},
+      {bt:'সালাম',et:'Salam',ar:'اَلسَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللّٰهِ',tr:'Assalamu alaikum wa rahmatullah',mn_bn:'',mn_en:'',tip_bn:'',tip_en:''}
+    ]},
+    {ico:'🌙',bt:'৩ রাকাত বিতর (ওয়াজিব)',et:'3 Witr Rakats (Wajib)',steps:[
+      {bt:'বিতরের নিয়ম',et:'Witr Method',ar:'',tr:'',mn_bn:'প্রথম ২ রাকাতে সালাম না ফিরিয়ে তৃতীয় রাকাতে দাঁড়ান। তৃতীয় রাকাতে দোয়া কুনুত পড়ুন।',mn_en:'Stand for the third rakat without salam after 2 rakats. Recite Dua Qunoot in the third rakat.',tip_bn:'বিতর ছাড়া রাত কাটানো মাকরুহ।',tip_en:'It is disliked to spend the night without praying Witr.'},
+      {bt:'দোয়া কুনুত',et:'Dua Qunoot',ar:'اَللّٰهُمَّ اِنَّا نَسْتَعِيْنُكَ وَنَسْتَغْفِرُكَ وَنُؤْمِنُ بِكَ وَنَتَوَكَّلُ عَلَيْكَ وَنُثْنِى عَلَيْكَ الْخَيْرَ وَنَشْكُرُكَ وَلَا نَكْفُرُكَ',tr:"Allahumma inna nastainuka wa nastaghfiruka wa nu'minubika wa natawakkalu alaika wa nuthni alaikal khaira wa nashkuruka wa la nakfuruka",mn_bn:'হে আল্লাহ! আমরা তোমার সাহায্য চাই, তোমার কাছে ক্ষমা প্রার্থনা করি এবং তোমার উপর ইমান রাখি।',mn_en:'O Allah! We seek Your help, seek Your forgiveness, and believe in You.',tip_bn:'রুকুর আগে পড়তে হয়।',tip_en:'Recite before ruku in the third rakat.'}
+    ]}
+   ]},
+  {ico:'🕌',bn:{n:'জুমা',r:'৪+২+৪ সুন্নত + ২ ফরজ',t:'শুক্রবার দুপুরে'},en:{n:"Jumu'ah",r:'4+2+4 Sunnah + 2 Fard',t:'Friday midday'},
+   secs:[
+    {ico:'👑',bt:'জুমার বিশেষ মর্যাদা',et:"Jumu'ah Virtues",steps:[{bt:'সেরা দিন',et:'Best Day of the Week',ar:'خَيْرُ يَوْمٍ طَلَعَتْ عَلَيْهِ الشَّمْسُ يَوْمُ الْجُمُعَةِ',tr:"Khairu yawmin talaa'at alaihi shshamsu yawmul jumah",mn_bn:'সূর্য যে দিনে উদিত হয় তার মধ্যে শ্রেষ্ঠ হলো জুমার দিন। (মুসলিম)',mn_en:'The best day the sun rises on is Friday. (Muslim)',tip_bn:'এই দিনে আদম (আ.) কে সৃষ্টি করা হয়েছিল।',tip_en:"Adam (AS) was created on this day."}]},
+    {ico:'🧼',bt:'জুমার প্রস্তুতি',et:'Preparation',steps:[
+      {bt:'গোসল করুন',et:'Take Bath (Ghusl)',ar:'',tr:'',mn_bn:'জুমার দিন গোসল করা সুন্নত।',mn_en:'Taking a bath on Friday is sunnah.',tip_bn:'পরিষ্কার ও সুগন্ধি পোশাক পরুন।',tip_en:'Wear clean clothes and use perfume.'},
+      {bt:'আগেভাগে মসজিদে যান',et:'Go to Mosque Early',ar:'',tr:'',mn_bn:'যত আগে যাবেন তত বেশি সওয়াব।',mn_en:'The earlier you arrive, the greater the reward.',tip_bn:'হেঁটে গেলে প্রতি পদক্ষেপে এক বছরের সওয়াব।',tip_en:'Each step to Friday prayer carries a year\'s reward.'}
+    ]},
+    {ico:'🤲',bt:"জুমার নামাজ",et:"Jumu'ah Prayer",steps:[
+      {bt:'খুতবা মনোযোগে শুনুন',et:'Listen to Khutbah Attentively',ar:'',tr:'',mn_bn:'খুতবার সময় কথা বলা নিষেধ। মনোযোগ দিয়ে শুনুন।',mn_en:'Talking during the Khutbah is forbidden. Listen attentively.',tip_bn:'খুতবা নামাজেরই একটি অংশ।',tip_en:'The Khutbah is part of the Jumu\'ah prayer.'},
+      {bt:'২ রাকাত ফরজ',et:'2 Fard Rakats',ar:'',tr:'',mn_bn:'ইমামের সাথে ২ রাকাত ফরজ আদায় করুন।',mn_en:'Pray 2 fard rakats behind the Imam.',tip_bn:'এটি যোহরের ৪ রাকাতের পরিবর্তে।',tip_en:"This replaces Dhuhr's 4 fard rakats."},
+      {bt:'সালাম',et:'Salam',ar:'اَلسَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللّٰهِ',tr:'Assalamu alaikum wa rahmatullah',mn_bn:'',mn_en:'',tip_bn:'',tip_en:''}
+    ]}
+   ]}
+];
+
+function buildNamaz(){
+  if(namazBuilt)return;namazBuilt=true;
+  var gr=g('nGrid');
+  NMD.forEach(function(n,i){
+    var l=LANG==='en'?n.en:n.bn;
+    gr.innerHTML+='<div class="namaz-card" onclick="openNF('+i+')">'+
+      '<div class="n-icon">'+n.ico+'</div>'+
+      '<div class="n-name">'+l.n+'</div>'+
+      '<div class="n-rakat">'+l.r+'</div>'+
+      '<div class="n-time">'+l.t+'</div></div>';
+  });
+}
+function openNF(i){
+  var n=NMD[i],l=LANG==='en'?n.en:n.bn;
+  g('nfTitle').textContent=n.ico+' '+l.n;
+  g('nfSub').textContent=l.r;
+  var html='';
+  n.secs.forEach(function(sec,si){
+    var st=LANG==='en'?sec.et:sec.bt;
+    html+='<div class="nf-section">'+
+      '<div class="nf-sec-head" onclick="togSec(this)">'+
+        '<span class="nf-sec-ico">'+sec.ico+'</span>'+
+        '<span class="nf-sec-title">'+esc(st)+'</span>'+
+        '<span class="nf-sec-arrow '+(si===0?'open':'')+'">▶</span>'+
+      '</div>'+
+      '<div class="nf-sec-body '+(si===0?'open':'')+'">'+
+      sec.steps.map(function(s,j){
+        var bt2=LANG==='en'?s.et:s.bt;
+        var mn=LANG==='en'?s.mn_en:s.mn_bn;
+        var tip=LANG==='en'?s.tip_en:s.tip_bn;
+        return '<div class="nf-step">'+
+          '<div class="nf-step-n">'+(j+1)+'</div>'+
+          '<div>'+
+            '<div class="nf-step-title">'+esc(bt2)+'</div>'+
+            (mn?'<div class="nf-step-desc">'+esc(mn)+'</div>':'')+
+            (s.ar?'<div class="nf-arabic">'+s.ar+'</div>':'')+
+            (s.tr?'<div class="nf-translit">'+esc(s.tr)+'</div>':'')+
+            (tip?'<div class="nf-tip">💡 '+esc(tip)+'</div>':'')+
+          '</div></div>';
+      }).join('')+
+      '</div></div>';
+  });
+  g('nfBody').innerHTML=html;g('nfBody').scrollTop=0;
+  g('nfScreen').classList.add('on');
+}
+function closeNF(){g('nfScreen').classList.remove('on');}
+function togSec(h){
+  var a=h.querySelector('.nf-sec-arrow'),b=h.nextElementSibling,o=b.classList.contains('open');
+  b.classList.toggle('open',!o);a.classList.toggle('open',!o);
+}
+
+/* ══════════════════════════════════
+   ZIKR
+══════════════════════════════════ */
+function setZ(btn,ar,txtBn,txtEn,meanBn,meanEn,tgt){
+  document.querySelectorAll('.ztab').forEach(function(b){b.classList.remove('on');});btn.classList.add('on');
+  g('zAr').textContent=ar;
+  g('zTxt').textContent=LANG==='en'?txtEn:txtBn;
+  g('zMean').textContent=LANG==='en'?meanEn:meanBn;
+  zTgt=tgt;
+  g('zTgt').textContent=t('goalText')+' '+tgt+' '+t('timesText');
+  zCnt=0;g('zCnt').textContent='0';
+}
+function tapZ(){
+  zCnt++;var el=g('zCnt');el.textContent=zCnt;
+  el.style.animation='none';el.offsetHeight;el.style.animation='pulse .2s ease';
+  if(zCnt===zTgt)setTimeout(function(){alert(t('congratsText').replace('{n}',zTgt));},100);
+}
+function rstZ(){zCnt=0;g('zCnt').textContent='0';}
+
+/* ══════════════════════════════════
+   PROFILE PHOTO
+══════════════════════════════════ */
+function openPM(){
+  g('uMenu').classList.remove('on');
+  var saved=localStorage.getItem('hidaya_photo');
+  var av=g('pmAv');
+  if(saved)av.innerHTML='<img src="'+saved+'">';
+  else{av.textContent=(g('uName').textContent||'?')[0].toUpperCase();}
+  pendingPhoto=null;g('pmMsg').textContent='';
+  g('pmOverlay').classList.add('on');
+}
+function closePM(){g('pmOverlay').classList.remove('on');}
+function onPhotoSel(e){
+  var f=e.target.files[0];if(!f)return;
+  if(f.size>2*1024*1024){g('pmMsg').textContent='❌ '+(LANG==='bn'?'ছবি 2MB এর বেশি হবে না।':'Image must be under 2MB.');return;}
+  var r=new FileReader();
+  r.onload=function(ev){pendingPhoto=ev.target.result;g('pmAv').innerHTML='<img src="'+pendingPhoto+'">';};
+  r.readAsDataURL(f);
+}
+async function savePhoto(){
+  var msg=g('pmMsg');
+  if(!pendingPhoto){msg.textContent='❌ '+(LANG==='bn'?'প্রথমে ছবি বেছে নিন।':'Choose a photo first.');return;}
+  msg.textContent=LANG==='bn'?'সেভ হচ্ছে...':'Saving...';
+  try{
+    localStorage.setItem('hidaya_photo',pendingPhoto);
+    if(_db&&CU)await _db.collection('users').doc(CU.uid).set({photoB64:pendingPhoto},{merge:true});
+    setAvatar(pendingPhoto,null);
+    msg.textContent='✅ '+(LANG==='bn'?'সেভ হয়েছে!':'Saved!');
+    setTimeout(closePM,1200);
+  }catch(e){msg.textContent='❌ '+(LANG==='bn'?'সমস্যা হয়েছে।':'Error saving.');}
+}
+async function loadSavedPhoto(){
+  var s=localStorage.getItem('hidaya_photo');
+  if(s){setAvatar(s,null);return;}
+  if(_db&&CU){try{var doc=await _db.collection('users').doc(CU.uid).get();if(doc.exists&&doc.data().photoB64){localStorage.setItem('hidaya_photo',doc.data().photoB64);setAvatar(doc.data().photoB64,null);}}catch(e){}}
+}
+
+/* ══════════════════════════════════
+   INIT
+══════════════════════════════════ */
+// Load API key from localStorage immediately on startup (no auth needed)
+(function(){
+  try{
+    var r=JSON.parse(localStorage.getItem('noor_api')||'{}');
+    if(r.key&&r.model){API.key=r.key;API.model=r.model;setDot();}
+  }catch(e){}
+})();
+applyLang();
+</script>
+</body>
+</html>
